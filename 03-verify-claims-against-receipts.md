@@ -4,7 +4,7 @@
 
 The single most useful habit I built, and the least glamorous: **ask for the receipt before believing the claim.** Not because agents lie, but because *claims and receipts are not the same kind of object*, and the gap between them is where every quiet failure lives.
 
-## The examples that changed my behaviour
+## The examples that changed my behavior
 
 | the claim | the receipt | what the gap looks like |
 |---|---|---|

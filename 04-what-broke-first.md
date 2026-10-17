@@ -12,7 +12,7 @@ An honest list, in the order the failures actually showed up. None of these were
 
 ## 2 · "Done" meant "the edit looked right"
 
-**Symptom:** changes reported as complete that had never been executed. The code was plausible; the behaviour was untested.
+**Symptom:** changes reported as complete that had never been executed. The code was plausible; the behavior was untested.
 
 **Cause:** reasoning was treated as equivalent to running. For a *language* model that is a natural drift, because producing a convincing account of success is easier than producing success.
 
@@ -28,7 +28,7 @@ An honest list, in the order the failures actually showed up. None of these were
 
 ## 4 · An unverifiable sentence got repeated as fact
 
-**Symptom:** a summary that said "everything checks out" while three things did not. The sentence was not a lie in the moment it was written — it was a claim with no receipt, and it then travelled.
+**Symptom:** a summary that said "everything checks out" while three things did not. The sentence was not a lie in the moment it was written — it was a claim with no receipt, and it then traveled.
 
 **Cause:** the most dangerous claim shape is the one that cannot be checked: *everything, all, clean, done, verified.*
 
