@@ -1,19 +1,10 @@
-# 7 · Failures — named, so they can be recognised
+# 7 · Failures — the recognition catalog
 
-The failures page is the guide's other half. Every rule in the earlier notes exists because one of these happened first, and every row here is kept because naming a failure is what makes it catchable next time.
-
-## The four that broke first
-
-An honest list, in the order the failures actually showed up:
-
-1. **The state was in the conversation, not in a file.** The second session of the day always started wrong — confident, fluent, describing a state that was true two hours ago. A missing write, not a missing memory. Fix: [note 1](01-boot.md), [note 3](03-pickup.md).
-2. **"Done" meant "the edit looked right."** Changes reported complete that had never run. Reasoning was treated as equivalent to running. Fix: [note 4](04-checks.md) — and the act of asking for the receipt changes answers before the receipt is even requested.
-3. **Agreement was mistaken for correctness.** An agent that agreed with each successive instruction, including ones that contradicted the last. Fix: make disagreement part of the job — *"if you think this is wrong, say so and say why, then do it anyway if I still say so"* — and take it seriously when it comes, or the permission quietly expires.
-4. **An unverifiable sentence got repeated as fact.** "Everything checks out" while three things did not. Fix: replace every unverifiable sentence with its list — a list can be wrong in a way someone can find.
+Every rule in the earlier notes exists because a failure happened first. This page is the catalog of the shapes: how a session goes wrong, how to catch it, and what to do — each with a dated specimen, because a warning with no specimen is a sentiment.
 
 ## The recognition catalog
 
-Eleven shapes beyond those four, each with how to catch it and what to do. Every row earned its place with a dated specimen — a warning with no specimen is a sentiment.
+Eleven shapes, each with how to catch it and what to do:
 
 **1. The confident claim off a partial record.** One source, one file, one measurement — and the sentence comes out universal. *Recognition:* the words *that's how · the one · all · never*, with nothing counted behind them. *Action:* name how many you looked at and what the sample was, or say "this is one way, found once, and I don't know how typical it is." *Specimen:* "that's how the community does it" — from one training guide.
 

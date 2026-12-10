@@ -4,7 +4,7 @@
 
 **The handbook for running an AI agent across sessions — the loop that makes memory work.** Not a framework, not a product. Eleven notes and a self-test that checks the guide against itself. From [Breath Mark](https://breathmark.team).
 
-This is everything for running a cross-session system one particular way: the rituals, the file structure they land on, the failures that shaped both, the wins that survived, the approach behind all of it — and the honest comparison against what the field recommends, with the receipts cited. Written for humans and agents, page by page, each page a single sitting.
+This is everything for running a cross-session system one particular way: the rituals, the file structure they land on, the failures that shaped both, the wins that survived, the approach behind all of it — and where each piece came from, with the receipts. Written for humans and agents, page by page, each page a single sitting.
 
 The core: an agent that runs for weeks is not built from a bigger context window. It is built from five small rituals, repeated every session:
 
@@ -17,10 +17,10 @@ The core: an agent that runs for weeks is not built from a bigger context window
 The rest of the system:
 
 - **[The files](06-the-files.md)** — the structure under the rituals: one state page, the decision log, the failure ledger, the receipts, the archive — ten principles, each with the why that survived testing.
-- **[Failures](07-failures.md)** — the four that broke first, then eleven recognition shapes: how a session goes wrong, how to catch it, what to do. The ledger is why the rules exist.
+- **[Failures](07-failures.md)** — eleven recognition shapes: how a session goes wrong, how to catch it, what to do. The ledger is why the rules exist.
 - **[Wins](08-wins.md)** — the other side of the same ledger: what worked, and why. Every win is a failure that was caught once, named, and made impossible to repeat silently.
 - **[The approach](09-the-approach.md)** — the disposition behind the mechanics: nothing aversive, ever; research before build; falsify before trust; every step, and why.
-- **[The field](10-the-field.md)** — where this loop sits in the industry, with the receipts: what the field recommends (this loop, mostly), what it does better (the enforcement layer — the adoptions, named), what it lacks (the wins), and the open questions nobody has settled.
+- **[The field](10-the-field.md)** — where this loop sits: the field's own recommendations it follows, the sharpenings and their evidence, the next layer the field adds, and the open questions.
 - **[The checks](11-the-checks.md)** — the catalog: seven checks named, what each catches, how to run it by hand tonight, and the two that automate first.
 
 The loop: boot reads what the close wrote; the close leaves the PR the seam reviews; the seam lands on the human's word; the pickup names the next move. One page of state, read first and written last.
