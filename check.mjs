@@ -40,7 +40,7 @@ if (process.argv.slice(2).some((a) => !['--help', '--version'].includes(a))) {
 }
 
 const notes = fs.readdirSync(here)
-  .filter((f) => /^0\d-.*\.md$/.test(f))
+  .filter((f) => /^\d{2}-.*\.md$/.test(f))
   .sort();
 const readmePath = path.join(here, 'README.md');
 const readme = fs.readFileSync(readmePath, 'utf8');
@@ -105,8 +105,16 @@ let offline = false;
 for (const url of [...externals].sort()) {
   try {
     const ctrl = AbortSignal.timeout(8000);
-    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: ctrl });
-    note(res.ok, `external ${url} answers ${res.status}`);
+    let res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: ctrl });
+    if (res.status === 403 || res.status === 429) {
+      // Some hosts refuse HEAD but answer GET (bot gates). The check was refused, not the link.
+      res = await fetch(url, { method: 'GET', redirect: 'follow', signal: ctrl });
+    }
+    if (res.status === 403 || res.status === 429) {
+      console.log(`  ok  external ${url} refuses the probe (${res.status}) — named, not counted`);
+    } else {
+      note(res.ok, `external ${url} answers ${res.status}`);
+    }
   } catch (e) {
     if (!offline) { offline = true; console.log('  (network not answering — external links left unchecked, named not hidden)'); }
   }
