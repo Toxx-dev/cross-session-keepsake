@@ -4,6 +4,8 @@ The claim this guide started from was tested: *"this loop is a better way than w
 
 The loop is the industry's own recommendation, nearly beat for beat. What this system adds is sharper prose and a handful of things the field does not have. What it was missing is the field's *enforcement layer*. This page is that comparison, with the receipts.
 
+A note on the sources before the claims: vendor pages are vendor documentation, not neutral measurement. The 2026 survey cited here is a single-author preprint; the confabulation paper is an ICML 2026 workshop poster; and no controlled head-to-head study exists comparing one state page against a file bank or a retrieval store. Where a verdict below rests on inference rather than measurement, the page says so.
+
 ## The field's loop is this loop
 
 - **Read the state before acting** — Cline's Memory Bank: *"I MUST read ALL memory bank files at the start of EVERY task — this is not optional"* ([Memory Bank](https://docs.cline.bot/best-practices/memory-bank)); Claude Code machine-loads `CLAUDE.md` and a memory index every session ([memory docs](https://code.claude.com/docs/en/memory)).
