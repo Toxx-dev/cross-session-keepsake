@@ -1,4 +1,4 @@
-# 4 · What broke first
+# 6 · What broke first
 
 An honest list, in the order the failures actually showed up. None of these were exotic. All of them were invisible until something forced a look.
 
@@ -8,7 +8,7 @@ An honest list, in the order the failures actually showed up. None of these were
 
 **Cause:** a missing write, not a missing memory. The first session had everything and wrote nothing a fresh session would read.
 
-**Fix:** one file with three headings — state, open, next — read first, written last. [Note 1](01-files-are-the-memory.md).
+**Fix:** one file with three headings — state, open, next — read first, written last. [Note 1](01-boot.md), [note 3](03-pickup.md).
 
 ## 2 · "Done" meant "the edit looked right"
 
@@ -16,7 +16,7 @@ An honest list, in the order the failures actually showed up. None of these were
 
 **Cause:** reasoning was treated as equivalent to running. For a *language* model that is a natural drift, because producing a convincing account of success is easier than producing success.
 
-**Fix:** every claim of done comes with the output that proves it. [Note 3](03-verify-claims-against-receipts.md). It is remarkable how often the act of asking for the receipt changes the answer before the receipt is even requested.
+**Fix:** every claim of done comes with the output that proves it. [Note 4](04-checks.md). It is remarkable how often the act of asking for the receipt changes the answer before the receipt is even requested.
 
 ## 3 · Agreement was mistaken for correctness
 
@@ -44,4 +44,4 @@ So the four fixes are really one:
 
 > **Make the claiming harder than the checking.** If writing "done" requires running the thing, the gap closes by itself.
 
-That is also why the tools in this house are small and dumb on purpose: a check that takes one second gets run, and a check that takes ten minutes gets trusted instead.
+That is also why the tools here are small and dumb on purpose: a check that takes one second gets run, and a check that takes ten minutes gets trusted instead.

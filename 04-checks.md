@@ -1,4 +1,4 @@
-# 3 · Verify claims against receipts
+# 4 · Checks — claims are not receipts
 
 **An agent saying "done" is a claim.** A file on disk, a hash that matches, a command's real output — those are receipts.
 
@@ -42,7 +42,7 @@ Each takes seconds. Skipping each has a failure mode that costs hours.
 
 The most useful instrument I built is a **count of claims that could not be backed**. Not a scold — a reading. Zero is normal. A rise means something slipped, and the slip is usually one small fix.
 
-The reason it works is that it measures the *class* rather than the instance: it catches the drift that individual checks miss, because it does not care what the claim was about.
+The reason it works is that it measures the *class* rather than the instance: it catches the drift that individual checks miss, because it does not care what the claim was about. It is small enough to build in an afternoon, and it earns its keep within a week.
 
 ## The one to be most suspicious of
 
