@@ -1,6 +1,6 @@
 # 10 · The field — where this loop sits
 
-This guide did not invent its loop; it gathered it. Every beat has a home in the field's own documentation, and this page names the homes so a reader can check each step against them. Where the guide sharpens the field's advice, the sharpening and its evidence are named. Where the field adds a layer that ritual alone does not provide, that layer is named too.
+The loop in this guide was researched before it was adopted, then sharpened and made this system's own. Every beat has a home in the field's own documentation, and this page names the homes so a reader can check each step against them. Where the guide sharpens the field's advice, the sharpening and its evidence are named — and where the field adds a layer that ritual alone does not provide, that layer is named too.
 
 A note on the sources before the claims: vendor pages are vendor documentation, not neutral measurement. The 2026 survey cited here is a single-author preprint; the confabulation paper is an ICML 2026 workshop poster; and no controlled head-to-head study exists comparing one state page against a file bank or a retrieval store. Where a statement below rests on inference rather than measurement, it says so.
 
@@ -39,12 +39,3 @@ The field has measured that instructions a model merely *reads* are obeyed **mos
 4. **Versioned, trace-citing skills from the failure log.** Zep compiles verified runs into *"versioned skills that cite the events they came from"*, checked before reuse ([Zep research](https://www.getzep.com/research/)).
 5. **A read-only second chair as first pass.** Claude Code's reviewer subagent with `Read, Grep, Glob` — a reviewer that *can't edit anything*, enforced by the harness; the human's word remains the only thing that merges ([best practices](https://code.claude.com/docs/en/best-practices)).
 6. **A retrieval store the day scope leaves the repo.** MemoryArena measured an >80% → ~45% drop when active memory was swapped for long context across sessions ([survey, arXiv:2603.07670](https://arxiv.org/abs/2603.07670)). While git is the whole truth, parked-without-retrieval holds; the day the loop covers facts outside the tree, add a store over the archive ([Mem0](https://docs.mem0.ai/core-concepts/how-it-works)).
-
-## Open questions — where the evidence runs out
-
-1. Does the one state page stay under the field's ~200-line adherence threshold across months? No controlled study compares one page against a file bank.
-2. Does a tally of unbacked claims predict anything downstream — defects at the review, merge reversals?
-3. Does a strict close beat asynchronous refinement? The vendor argues for the background pass; nobody has A/B'd it against a close this strict.
-4. Does no-retrieval break at scope two — a second project, a second domain, a second human? Untested.
-5. Does the loop survive a skipped ritual after compaction? The page survives by design; the skipped-read case has not been measured.
-6. Is learned memory control about to supersede fixed rituals? The survey frontier is RL-trained store/retrieve/discard policies. Watch, don't buy.

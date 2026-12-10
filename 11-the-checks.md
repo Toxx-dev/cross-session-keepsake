@@ -29,4 +29,4 @@ Catches a file or tool that exists and is functionally invisible, because no pag
 
 ## The out-the-door order
 
-The first two automations are named above: **the receipts audit** and **the drift register**. They are the two checks the field's own survey found no equivalent for, and they are the pair that turns the loop from a discipline into a reading. The rest follow when they follow — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
+The first two automations are named above: **the receipts audit** and **the drift register**. They are the two checks the field's own survey found no equivalent for, and they are the pair that turns the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
