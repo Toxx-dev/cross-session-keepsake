@@ -20,7 +20,7 @@ The rest of the system:
 - **[Failures](07-failures.md)** — eleven recognition shapes: how a session goes wrong, how to catch it, what to do. The ledger is why the rules exist.
 - **[Wins](08-wins.md)** — the other side of the same ledger: what worked, and why. Every win is a failure that was caught once, named, and made impossible to repeat silently.
 - **[The approach](09-the-approach.md)** — the disposition behind the mechanics: nothing aversive, ever; research before build; falsify before trust; every step, and why.
-- **[The field](10-the-field.md)** — where this loop sits: the field's own recommendations it follows, the sharpenings and their evidence, the next layer the field adds, and the open questions.
+- **[The field](10-the-field.md)** — where this loop sits: the field's own recommendations it follows, the sharpenings and their evidence, what this system adds, the next layer the field adds, and the open questions.
 - **[The checks](11-the-checks.md)** — the catalog: seven checks named, what each catches, how to run it by hand tonight, and the two that automate first.
 
 The loop: boot reads what the close wrote; the close leaves the PR the seam reviews; the seam lands on the human's word; the pickup names the next move. One page of state, read first and written last.

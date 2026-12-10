@@ -19,6 +19,16 @@ A note on the sources before the claims: vendor pages are vendor documentation, 
 - **Decisions carry reasons** — the entire definition of an ADR ([adr.github.io](https://adr.github.io)); Google's review standard: comments explain *why* ([eng-practices](https://google.github.io/eng-practices/review/reviewer/looking-for.html)).
 - **The step and the aim** — the field's own evidence: confabulation occurs *even when the correct answer is already in context* ([ICML 2026 workshop, CHD](https://icml.cc/virtual/2026/77881)). A step without an aim invites the invention of one.
 
+## What this system adds
+
+Five things this guide carries that the surveyed field does not — stated plainly, with the nearest field equivalent named where one exists:
+
+1. **The unbacked-claims counter as a drift reading.** A running tally of claims that could not be backed, read as a class rather than as instances — a compass, never a scold. The field measures memory with external benchmarks; the counter is an in-loop measure, and no shipped system was found that runs one.
+2. **The stranger test for the Next line.** "Knows what done looks like" is the field's phrase; the test operationalizes it — could someone new to the project fire on that sentence alone?
+3. **The present-tense, reason-carrying, single-instruction hand-off.** The field's hand-offs are free-form summaries; the discipline here is stricter, and the field's own confabulation evidence supports it.
+4. **The silence rule.** Nothing merges on a silence — the human's word is the merge. Stricter than any shipped default found, and the field's own guidance (*"a person approving… anything else you can't take back"*) points the same way.
+5. **The post-merge re-read, as a named beat.** The field re-reads state from disk after compaction; naming the re-run of checks and state after a merge is what makes it load-bearing in a merge-on-the-word workflow.
+
 ## The next layer — what the field adds
 
 The field has measured that instructions a model merely *reads* are obeyed **most of the time, not every time** — so it splits instructions into two kinds: non-deterministic (*the model reads it*) and deterministic (*the harness has to execute it*) ([best practices](https://code.claude.com/docs/en/best-practices)). A pure-ritual loop is entirely the first kind. These are the field's own additions, with their receipts — the road as the loop grows:
