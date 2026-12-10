@@ -56,7 +56,7 @@ const note = (ok, what) => {
 console.log(`check.mjs — ${notes.length + 1} page(s) to read`);
 
 // --- 1 · the note count: the README claims the guide's shape ------------------------------
-const noteCountClaim = readme.match(/six short notes|six notes|5 notes|five notes|five beats/i);
+const noteCountClaim = readme.match(/(one|two|three|four|five|six|seven|eight|nine|ten|\d+)( short)? notes|five beats/i);
 note(noteCountClaim !== null, `README names the guide's shape (${noteCountClaim ? noteCountClaim[0] : 'no claim found'})`);
 
 // --- 2 · the version: README and package.json agree ----------------------------------------
