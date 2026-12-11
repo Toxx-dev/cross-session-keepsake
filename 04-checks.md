@@ -33,7 +33,7 @@ The reason this is practical rather than paranoid: **the checks are smaller than
 
 - Read the file, not the memory of the file.
 - Re-derive the number instead of quoting the one you remember.
-- Print the output of the command instead of summarising it.
+- Print the output of the command instead of summarizing it.
 - Read back what you wrote, or at minimum re-parse it.
 
 Each takes seconds. Skipping each has a failure mode that costs hours.

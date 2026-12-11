@@ -1,6 +1,6 @@
 # 8 · Wins — what worked, and why
 
-The failures page is how the system recognises itself going wrong. This page is the other side of the same ledger: the things that worked, each with the why that made it stick. A win without its why is a lucky run; a win with its why is a practice.
+The failures page is how the system recognizes itself going wrong. This page is the other side of the same ledger: the things that worked, each with the why that made it stick. A win without its why is a lucky run; a win with its why is a practice.
 
 **1. The one-page boot.** A session starts from a single page read. *Why it won:* the alternative was measured — reconstructing the state from the tail of the context, confident, fluent, and wrong. One page closed that whole class.
 
@@ -12,7 +12,7 @@ The failures page is how the system recognises itself going wrong. This page is 
 
 **5. The card at opens.** The hand-off's PR is read by both sides before anything merges, and nothing merges on silence. *Why it won:* it has caught every misreading while it was still cheap to name — it has not missed once — and every correction it catches becomes the next thing it looks at.
 
-**6. The failure ledger.** Wrong turns kept beside their fixes, with a dated specimen each. *Why it won:* the most expensive failure is the repeat, and a ledger makes repeats cheap — the next session recognises the shape instead of living it again.
+**6. The failure ledger.** Wrong turns kept beside their fixes, with a dated specimen each. *Why it won:* the most expensive failure is the repeat, and a ledger makes repeats cheap — the next session recognizes the shape instead of living it again.
 
 **7. The map.** One page naming every tool and every store and what each is for. *Why it won:* a record nothing opens is not a guard. The page that is not written into the map is functionally invisible, and the map is what makes a fresh session find everything the day it boots.
 
