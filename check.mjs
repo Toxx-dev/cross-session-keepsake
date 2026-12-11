@@ -11,10 +11,11 @@
 //   4. the lists — a page that says "eleven shapes" lists eleven of them
 //   5. the titles — each note's title number is its filename number
 //   6. the halves — every note carries the agent's half, the "For the agent" section
-//   7. the sources — every external link answers, or is named with its URL when it does not
+//   7. the templates — the copy-me files still carry the shape the guide names
+//   8. the sources — every external link answers, or is named with its URL when it does not
 //
-// Needs Node 18+ (global fetch) and nothing else. Checks 1–6 need no network at all;
-// check 7 asks the web, and says so plainly when the network is the thing that failed.
+// Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
+// check 8 asks the web, and says so plainly when the network is the thing that failed.
 //
 // exit 0 = pass · exit 1 = a check failed · exit 2 = usage error
 //
@@ -72,7 +73,18 @@ const readme = fs.readFileSync(readmePath, 'utf8');
 const readmeProse = prose(readme);
 const pkg = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8'));
 
-console.log(`check.mjs — ${notes.length + 1} page(s) to read`);
+// the documents that are not numbered notes, and the copy-me templates
+const docs = ['README.md', 'START.md']
+  .filter((f) => fs.existsSync(path.join(here, f)))
+  .map((f) => ({ name: f, path: path.join(here, f), text: fs.readFileSync(path.join(here, f), 'utf8') }));
+const templateDir = path.join(here, 'templates');
+const templates = fs.existsSync(templateDir)
+  ? fs.readdirSync(templateDir).filter((f) => f.endsWith('.md')).sort()
+      .map((f) => ({ name: `templates/${f}`, path: path.join(templateDir, f), text: fs.readFileSync(path.join(templateDir, f), 'utf8') }))
+  : [];
+const allFiles = [...pages, ...docs, ...templates];
+
+console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
 
 // ── 1 · the shape: the count the README states is the count on disk ───────────────────────
 {
@@ -104,18 +116,17 @@ console.log(`check.mjs — ${notes.length + 1} page(s) to read`);
   const linkRe = /(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g;
   let seen = 0;
   let broken = 0;
-  for (const file of [readmePath, ...pages.map((p) => p.path)]) {
-    const text = fs.readFileSync(file, 'utf8');
-    const name = path.basename(file);
-    for (const m of text.matchAll(linkRe)) {
+  for (const file of allFiles) {
+    const name = file.name;
+    for (const m of file.text.matchAll(linkRe)) {
       const href = m[1];
       if (/^(https?:|#|mailto:)/.test(href)) continue;
       seen++;
-      const target = path.resolve(path.dirname(file), href.split('#')[0]);
+      const target = path.resolve(path.dirname(file.path), href.split('#')[0]);
       if (!fs.existsSync(target)) { broken++; note(false, `${name}: link → ${href} does not resolve`); }
     }
   }
-  note(broken === 0, `the links: ${seen} local link(s) across ${notes.length + 1} page(s), ${broken} broken`);
+  note(broken === 0, `the links: ${seen} local link(s) across ${allFiles.length} page(s), ${broken} broken`);
 }
 
 // ── 4 · the lists: a page that names its own count has that many ──────────────────────────
@@ -162,16 +173,35 @@ console.log(`check.mjs — ${notes.length + 1} page(s) to read`);
   );
 }
 
-// ── 7 · the sources: every external link answers, or is named when it does not ────────────
+// ── 7 · the templates: the copy-me files still carry the shape they promise ───────────────
+// The templates are the kit — a person copies them into their own repo, so a template that
+// has drifted from the guide is a broken promise with a friendly filename.
+{
+  const required = {
+    'STATE.md': ['## State', '## Open', '## Next', 'Next:', 'For:'],
+    'LOG.md': ['## Format', 'YYYY-MM-DD'],
+    'FAILURES.md': ['shape:', 'recognition:', 'action:', 'specimen:'],
+    'CARD.md': ['**Claim**', '## Read first', '## The question'],
+  };
+  let bad = 0;
+  for (const [file, needles] of Object.entries(required)) {
+    const found = templates.find((t) => t.name === `templates/${file}`);
+    if (!found) { bad++; note(false, `templates/${file} is missing — the kit is incomplete`); continue; }
+    const absent = needles.filter((n) => !found.text.includes(n));
+    if (absent.length) { bad++; note(false, `templates/${file}: missing ${absent.join(' · ')}`); }
+  }
+  note(bad === 0, `the templates: ${templates.length} copy-me file(s) carry the shape the guide names`);
+}
+
+// ── 8 · the sources: every external link answers, or is named when it does not ────────────
 // The failure this check exists for is a dead citation that passes because the network
 // hiccuped. So: a URL that refuses a probe is named and not counted; a URL that 404s, or
 // whose domain does not resolve, is a failure — and a machine with no network at all says
 // so once, by count, instead of fifteen times in the shape of a pass.
 {
   const externals = new Set();
-  for (const file of [readmePath, ...pages.map((p) => p.path)]) {
-    const text = fs.readFileSync(file, 'utf8');
-    for (const m of text.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)) if (/^https?:/.test(m[1])) externals.add(m[1]);
+  for (const file of allFiles) {
+    for (const m of file.text.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)) if (/^https?:/.test(m[1])) externals.add(m[1]);
   }
 
   let network = null; // null = not asked yet
