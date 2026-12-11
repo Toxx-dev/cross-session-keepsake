@@ -26,7 +26,7 @@ Five things this guide carries that the surveyed field does not — stated plain
 1. **The unbacked-claims counter as a drift reading.** A running tally of claims that could not be backed, read as a class rather than as instances — a compass, never a scold. The field measures memory with external benchmarks; the counter is an in-loop measure, and no shipped system was found that runs one.
 2. **The stranger test for the Next line.** "Knows what done looks like" is the field's phrase; the test operationalizes it — could someone new to the project fire on that sentence alone?
 3. **The present-tense, reason-carrying, single-instruction hand-off.** The field's hand-offs are free-form summaries; the discipline here is stricter, and the field's own confabulation evidence supports it.
-4. **The silence rule.** Nothing merges on a silence — the human's word is the merge. Stricter than any shipped default found, and the field's own guidance (*"a person approving… anything else you can't take back"*) points the same way.
+4. **The silence rule.** Nothing merges on a silence — the human's word is the merge. Stricter than any shipped default we found, and the field's own guidance (*"a person approving… anything else you can't take back"*) points the same way.
 5. **The post-merge re-read, as a named beat.** The field re-reads state from disk after compaction; naming the re-run of checks and state after a merge is what makes it load-bearing in a merge-on-the-word workflow.
 
 ## The next layer — what the field adds

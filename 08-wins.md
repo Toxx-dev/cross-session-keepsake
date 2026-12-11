@@ -2,7 +2,7 @@
 
 The failures page is how the system recognizes itself going wrong. This page is the other side of the same ledger: the things that worked, each with the why that made it stick. A win without its why is a lucky run; a win with its why is a practice.
 
-**1. The one-page boot.** A session starts from a single page read. *Why it won:* the alternative was measured — reconstructing the state from the tail of the context, confident, fluent, and wrong. One page closed that whole class.
+**1. The one-page boot.** A session starts from a single page read. *Why it won:* the alternative was tried and it failed the same way every time — reconstructing the state from the tail of the context, confident, fluent, and wrong. One page closed that whole class.
 
 **2. The hand-off with an aim.** Every pickup carries a step and an aim. *Why it won:* a step without an aim gets filled with a plausible invention — a real move in the world that this work has no use for. The aim is the line that makes the step checkable.
 
@@ -10,7 +10,7 @@ The failures page is how the system recognizes itself going wrong. This page is 
 
 **4. The counter.** A tally of claims that could not be backed, read as a class rather than as instances. *Why it won:* it catches the drift that individual checks miss, because it does not care what the claim was about — a rise means something slipped, and the slip is usually one small fix.
 
-**5. The card at opens.** The hand-off's PR is read by both sides before anything merges, and nothing merges on silence. *Why it won:* it has caught every misreading while it was still cheap to name — it has not missed once — and every correction it catches becomes the next thing it looks at.
+**5. The card at opens.** The hand-off's PR is read by both sides before anything merges, and nothing merges on silence. *Why it won:* it has caught every misreading we can name while it was still cheap to name — none that we have seen it miss — and every correction it catches becomes the next thing it looks at.
 
 **6. The failure ledger.** Wrong turns kept beside their fixes, with a specimen each. *Why it won:* the most expensive failure is the repeat, and a ledger makes repeats cheap — the next session recognizes the shape instead of living it again.
 
