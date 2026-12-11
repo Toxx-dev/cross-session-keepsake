@@ -1,6 +1,6 @@
 # 11 · The checks — the catalog
 
-The loop runs on checks. This page is the catalog: each check, what it catches, how to run it by hand today, and its automation status. The automations are released over time — the catalog ships now, the tools follow, and the order is named below.
+The loop runs on checks. This page is the catalog: each check, what it catches, how to run it by hand today, and its automation status. The automations are released over time — the first two have shipped; the rest follow, and the order is named below.
 
 The rule that governs the whole catalog: **a check that takes one second gets run; a check that takes ten minutes gets trusted instead.** So every automation is small on purpose, and the by-hand column stays honest.
 
@@ -25,17 +25,17 @@ git status --porcelain | wc -l      # "clean" is 0, not "feels clean"
 ls path/to/folder | wc -l           # "N files" is a number you can go and read
 ```
 
-*Status:* **automate first** — the flag list is short and this one heads it.
+*Status:* **shipped** — [`receipts.mjs`](receipts.mjs): `node receipts.mjs` reads the newest session, `--session <file>` one session, `--series` every session and the trend, `--self-test` its own planted faults. It reads a session export in the documented format — one JSON object per line, `role` and `text` — and a `keepsake.config.json` that declares the repos, the registers, the notes and the session folder; copy [`keepsake.config.example.json`](keepsake.config.example.json) to start. A point-in-time claim ("the tree is clean") is refused and reported, never counted: this reads the tree now, and a check that cannot read zero gets switched off.
 
 **3. The drift register — the repeat signal.**
-Catches a session repeating itself: duplicate sentences across sessions, split by whose they are, the first duplicate's position read as the onset, and a ceiling taken from your own curve rather than a number from the internet. *By hand:* flatten your session files into sentences and count them.
+Catches a session repeating itself: duplicate sentences *within* a session, split by whose they are, the first duplicate's position read as the onset, and the ceiling and the onset read off the cross-session curve rather than a number from the internet. *By hand:* flatten your session files into sentences and count them.
 
 ```bash
 cat sessions/*.md | tr '.\n' '\n\n' | sed 's/^[[:space:]]*//' \
   | sort | uniq -c | sort -rn | head -20
 ```
 
-Anything near the top is a candidate; a sentence that appears twice inside one session is the onset rather than a habit. *Status:* **automate first** — with the receipts audit, the two tools that go out the gate.
+Anything near the top is a candidate; a sentence that appears twice inside one session is the onset rather than a habit. *Status:* **shipped** — [`drift.mjs`](drift.mjs): `node drift.mjs` reads every session and the curve, `--session <file>` one session sentence by sentence, `--self-test` its planted repeats. The rule: a sentence of 40+ characters seen before is a duplicate; a repeat far apart is **reference** (old context resurfacing), a repeat close together is **re-issue** (the same instruction said twice — kept off the curve, and named); the ceiling and the onset are read off your own sessions, never a number from the internet. The method is the paper's — *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)): the stores stay private; the method doesn't.
 
 **4. The leak scan — secrets out of the tree.**
 Catches a key, a token, a credential-shaped string before it is committed. *By hand:* a scanner, plus a grep for the shapes a scanner misses in prose.
@@ -79,7 +79,7 @@ done
 
 ## The out-the-door order
 
-The first two automations are named above: **the receipts audit** and **the drift register**. They are the two checks we found no shipped equivalent for in the surveyed tools. They are the pair that turns the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
+The first two automations are named above: **the receipts audit** and **the drift register**. Per-session claim audits do exist — [donediff](https://pypi.org/project/donediff/) and [verity-evidence](https://pypi.org/project/verity-evidence/), both November 2026, settle one session's claims against the objects they name — so the receipts audit's claim is narrower and its own: the series. The same kind failing across sessions is a kink, read from your own record rather than a benchmark, and a claim the config cannot settle is named as the config's gap instead of guessed around. The drift register is the duplicate signal over sessions, with its ceiling taken from your own curve. Together they turn the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
 
 ## For the agent — the catalog, run by hand
 

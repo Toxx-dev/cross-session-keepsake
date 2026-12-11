@@ -22,6 +22,7 @@
 //      and every hunk's line counts add up
 //  15. the example's run: the pasted test output is executed, not trusted
 //  16. the catalog: every shape row carries the specimen the page promises
+//  17. the tools: both self-tests run green, with their planted faults caught
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
@@ -485,6 +486,35 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   const rows = catalog ? [...catalog.text.matchAll(/^\*\*(\d+)\./gm)].length : 0;
   const specimens = catalog ? (catalog.text.match(/\*Specimen:\*/g) || []).length : 0;
   note(catalog !== undefined && rows > 0 && specimens === rows, `the catalog: ${specimens}/${rows} shape(s) carry a specimen`);
+}
+
+// ── 17 · the tools: each self-test runs, and the planted faults are caught ──────────────────
+// Both tools ship with a self-test of their own — a throwaway fixture, planted faults on every
+// published boundary, every assertion read back. This check reads the self-test's own count as
+// well as its verdict: a gutted self-test that still prints "all checks passed" is the failure
+// this check exists for, so a count below the floor is a failure too.
+{
+  const tools = ['receipts.mjs', 'drift.mjs'];
+  const floor = { 'receipts.mjs': 20, 'drift.mjs': 10 };
+  const missing = tools.filter((t) => !fs.existsSync(path.join(here, t)));
+  const failedTools = [];
+  let totalChecks = 0;
+  for (const t of tools) {
+    if (missing.includes(t)) continue;
+    let out = '';
+    try {
+      out = execFileSync(process.execPath, [path.join(here, t), '--self-test'], { cwd: here, encoding: 'utf8' });
+    } catch (e) {
+      out = String(e.stdout || '') + String(e.stderr || '');
+    }
+    const m = out.match(/self-test: (\d+) checks, all passed/);
+    if (m && Number(m[1]) >= floor[t]) totalChecks += Number(m[1]);
+    else failedTools.push(t);
+  }
+  note(
+    missing.length === 0 && failedTools.length === 0,
+    `the tools: ${totalChecks} checks across ${tools.length} self-test(s) — ${missing.length ? `missing ${missing.join(', ')}` : failedTools.length ? `failed on ${failedTools.join(', ')}` : 'planted faults caught in both'}`,
+  );
 }
 
 console.log(failed === 0 ? 'PASS — the guide checks out against itself.' : `${failed} failure(s) — the list above is the receipt.`);

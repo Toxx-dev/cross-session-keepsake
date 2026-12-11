@@ -1,6 +1,6 @@
 {
   "name": "cross-session-keepsake",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cross-Session Context Keepsake — a practical guide to running an AI agent across sessions: boot, close, pickup, checks, the seam. Written for humans and agents.",
   "type": "module",
   "scripts": {
