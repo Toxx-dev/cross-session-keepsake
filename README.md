@@ -2,7 +2,7 @@
 
 ![ci](https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml/badge.svg)
 
-**The handbook for running an AI agent across sessions — the loop that makes memory work.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, and a self-test that checks the guide against itself. From [Breath Mark](https://breathmark.team).
+**The handbook for running an AI agent across sessions — the loop that makes memory work.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, an example session you can read start to finish, and a self-test that checks the guide against itself. From [Breath Mark](https://breathmark.team).
 
 This is how to run a cross-session system one particular way: the rituals, the file structure they land on, the failures that shaped both, the wins that survived, the approach behind all of it — and where each piece came from, with the receipts. Written for humans and agents, page by page, each page a single sitting.
 
@@ -17,6 +17,7 @@ The core: an agent that runs for weeks is not built from a bigger context window
 The rest of the system:
 
 - **[Start here — the loop in ten minutes](START.md)**, and **[the templates](templates/)** — `STATE.md`, `LOG.md`, `FAILURES.md` and `CARD.md`, ready to copy into your own repo.
+- **[The example](examples/one-session/)** — one small project followed from a boot through its close, its card, its merge, and the next boot: the real files, annotated line by line, and the change's diff read back against them by the self-test.
 - **[The files](06-the-files.md)** — the structure under the rituals: one state page, the decision log, the failure ledger, the receipts, the archive — ten principles, each with the why that survived testing.
 - **[Failures](07-failures.md)** — eleven recognition shapes: how a session goes wrong, how to catch it, what to do. The ledger is why the rules exist.
 - **[Wins](08-wins.md)** — the other side of the same ledger: what worked, and why. Every win is a failure that was caught once, named, and made impossible to repeat silently.
@@ -40,7 +41,7 @@ It prints:
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
   ok  the version: the README says 0.1.0, package.json says 0.1.0
-  ok  the links: 25 local link(s) across 17 page(s), 0 broken
+  ok  the links: 40 local link(s) across 25 page(s), 0 broken
   ok  06-the-files.md: says "Ten principles" and lists 10
   ok  07-failures.md: says "Eleven shapes" and lists 11
   ok  the titles: 11 note(s) carry their own number
@@ -61,10 +62,16 @@ check.mjs — 13 page(s) to read
   ok  external https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents answers 200
   ok  external https://www.getzep.com/research/ answers 200
   ok  external https://www.letta.com/blog/agent-memory/ refuses the probe (403) — named, not counted
+  ok  the example: 8 file(s) under files/, 8 named in the annotation
+  ok  the example's annotation: every line of 8 file(s) is quoted, in order
+  ok  the example's pickup: Next and For are both present, and every file the Next names exists
+  ok  the example's card: the claim names 3 file(s), 0 absent · 3/3 sections · the question is asked
+  ok  the example's ledger: 4/4 row fields · 2 dated log entries, newest first
+  ok  the example's diff: 22 changed line(s), each read back against the file it names
 PASS — the guide checks out against itself.
 ```
 
-`check.mjs` is the guide's self-test, and every line above is a check that can fail: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
+`check.mjs` is the guide's self-test, and every line above is a check that can fail: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
 
 ## Getting it
 

@@ -13,6 +13,12 @@
 //   6. the halves — every note carries the agent's half, the "For the agent" section
 //   7. the templates — the copy-me files still carry the shape the guide names
 //   8. the sources — every external link answers, or is named with its URL when it does not
+//   9. the example: every file under files/ is named in the annotation, and every name is a file
+//  10. the example's annotation: every line of every file is quoted, in order
+//  11. the example's pickup: Next and For are both there, and Next names a file that exists
+//  12. the example's card: the claim names files that exist, and the question is not empty
+//  13. the example's ledger: the failure row's four fields, and the log newest-first
+//  14. the example's diff: every added line is in the file it names, every removed line is not
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
@@ -82,7 +88,19 @@ const templates = fs.existsSync(templateDir)
   ? fs.readdirSync(templateDir).filter((f) => f.endsWith('.md')).sort()
       .map((f) => ({ name: `templates/${f}`, path: path.join(templateDir, f), text: fs.readFileSync(path.join(templateDir, f), 'utf8') }))
   : [];
-const allFiles = [...pages, ...docs, ...templates];
+
+// the example session, and the files it is built from
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]))
+  .sort();
+const exRoot = path.join(here, 'examples', 'one-session');
+const exFiles = fs.existsSync(path.join(exRoot, 'files')) ? walk(path.join(exRoot, 'files')) : [];
+const relEx = (p) => path.relative(exRoot, p).split(path.sep).join('/');
+const readEx = (p) => fs.readFileSync(path.join(exRoot, p), 'utf8');
+const exampleDocs = fs.existsSync(exRoot)
+  ? walk(exRoot).filter((f) => f.endsWith('.md')).map((f) => ({ name: relEx(f), path: f, text: fs.readFileSync(f, 'utf8') }))
+  : [];
+const allFiles = [...pages, ...docs, ...templates, ...exampleDocs];
 
 console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
 
@@ -244,6 +262,141 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   if (unanswered) {
     note(true, `external links: ${unanswered} could not be checked because this machine has no network — named, not hidden`);
   }
+}
+
+// ── 9 · the example: the annotation names every artifact, and every name is one ─────────────
+// The example is a directory of real files. If it grows a file nobody annotated, or the
+// annotation keeps a name whose file is gone, the example has started telling two stories.
+{
+  const ann = fs.existsSync(path.join(exRoot, 'ANNOTATED.md')) ? readEx('ANNOTATED.md') : '';
+  const named = [...ann.matchAll(/^##\s+(files\/\S+)\s*$/gm)].map((m) => m[1]);
+  const disk = exFiles.map(relEx);
+  const unannotated = disk.filter((f) => !named.includes(f));
+  const absent = named.filter((f) => !disk.includes(f));
+  note(
+    disk.length > 0 && unannotated.length === 0 && absent.length === 0,
+    `the example: ${disk.length} file(s) under files/, ${named.length} named in the annotation${unannotated.length ? ` — not annotated: ${unannotated.join(', ')}` : ''}${absent.length ? ` — named but not on disk: ${absent.join(', ')}` : ''}`,
+  );
+}
+
+// ── 10 · the example's annotation: every line of every file is quoted, in order ──────────────
+// "Annotated line by line" is a promise a reader can check. This is the check: a line changed
+// in a file and not in the annotation is a second copy drifting from its original.
+{
+  const ann = fs.existsSync(path.join(exRoot, 'ANNOTATED.md')) ? readEx('ANNOTATED.md') : '';
+  const sections = new Map();
+  let current = null;
+  for (const line of ann.split(/\r?\n/)) {
+    const head = line.match(/^##\s+(files\/\S+)\s*$/);
+    if (head) { current = head[1]; sections.set(current, []); continue; }
+    if (current) sections.get(current).push(line);
+  }
+  const unquote = (s) => s.replace(/^>\s?/, '').trim();
+  let missing = 0;
+  for (const file of exFiles) {
+    const name = relEx(file);
+    const want = fs.readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const have = (sections.get(name) ?? []).map(unquote).filter(Boolean);
+    let i = 0;
+    for (const line of want) {
+      while (i < have.length && have[i] !== line) i++;
+      if (i === have.length) {
+        missing++;
+        const short = line.length > 60 ? `${line.slice(0, 60)}…` : line;
+        note(false, `${name}: "${short}" is not quoted in the annotation`);
+        break;
+      }
+      i++;
+    }
+  }
+  note(missing === 0, `the example's annotation: every line of ${exFiles.length} file(s) is quoted, in order`);
+}
+
+// ── 11 · the example's pickup: a step and its aim, and the step names something real ────────
+// Both state files carry the pickup — the before one because the session fired it, the after
+// one because the next session will. A step that names a file the project does not hold is a
+// step a stranger cannot start.
+{
+  let ok = exFiles.length > 0;
+  for (const state of ['files/STATE-before.md', 'files/STATE-after.md']) {
+    if (!fs.existsSync(path.join(exRoot, state))) { ok = false; note(false, `${state}: missing — the example needs both ends of the pickup`); continue; }
+    const text = readEx(state);
+    const step = text.match(/^\s*Next:\s*(.+)$/m);
+    const aim = text.match(/^\s*For:\s*(.+)$/m);
+    if (!step || !aim) {
+      ok = false;
+      note(false, `${state}: the pickup is missing its ${step ? 'For' : 'Next'} line`);
+      continue;
+    }
+    const names = [...step[1].matchAll(/[A-Za-z0-9_./-]+\.(?:mjs|js|md|txt|json|ya?ml)\b/g)].map((m) => m[0]);
+    const absent = names.filter((n) => !exFiles.some((f) => path.basename(f) === path.basename(n)));
+    if (!names.length) { ok = false; note(false, `${state}: the Next line names no file — that is a topic, not an action`); }
+    if (absent.length) { ok = false; note(false, `${state}: the Next line names ${absent.join(', ')} and the example has no such file`); }
+  }
+  note(ok, "the example's pickup: Next and For are both present, and every file the Next names exists");
+}
+
+// ── 12 · the example's card: the claim names real files, and the question is asked ──────────
+// The card's claim is checkable against the disk, so it is checked. And a card whose question
+// is a courtesy ("no concerns") has not been read yet.
+{
+  const card = fs.existsSync(path.join(exRoot, 'files/CARD.md')) ? readEx('files/CARD.md') : '';
+  const claim = card.match(/^\*\*Claim\*\*\s*—\s*(.+)$/m);
+  const heads = ['## The diff', '## Read first', '## The question'].filter((h) => card.includes(h));
+  const paths = claim ? [...claim[1].matchAll(/[A-Za-z0-9_./-]+\.(?:mjs|js|md|txt|json|ya?ml)\b/g)].map((m) => m[0]) : [];
+  const absent = paths.filter((p) => !fs.existsSync(path.join(exRoot, p)));
+  const question = (card.split(/^## The question\s*$/m)[1] ?? '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  note(
+    claim !== null && heads.length === 3 && paths.length > 0 && absent.length === 0 && question.length > 40,
+    `the example's card: the claim names ${paths.length} file(s), ${absent.length} absent · ${heads.length}/3 sections · the question ${question.length > 40 ? 'is asked' : 'is empty'}`,
+  );
+}
+
+// ── 13 · the example's ledger: the row's fields, and a log that cannot be rewritten ─────────
+// The failure row carries the four fields the template names. The log's entries are dated and
+// newest first — the shape of "append at the top, never edit yesterday".
+{
+  const failures = fs.existsSync(path.join(exRoot, 'files/FAILURES.md')) ? readEx('files/FAILURES.md') : '';
+  const fields = ['shape:', 'recognition:', 'action:', 'specimen:'].filter((f) => failures.includes(f));
+  const log = fs.existsSync(path.join(exRoot, 'files/LOG.md')) ? readEx('files/LOG.md') : '';
+  const dates = [...log.matchAll(/^##\s+(\d{4}-\d{2}-\d{2})/gm)].map((m) => m[1]);
+  const ordered = dates.every((d, i) => i === 0 || dates[i - 1] >= d);
+  note(
+    fields.length === 4 && dates.length >= 2 && ordered,
+    `the example's ledger: ${fields.length}/4 row fields · ${dates.length} dated log entries, ${ordered ? 'newest first' : 'OUT OF ORDER'}`,
+  );
+}
+
+// ── 14 · the example's diff: the change read back against the files it claims to change ─────
+// The diff is the card's receipt. An added line that is not in the file names a change that
+// never landed; a removed line still in the file names a change that never happened.
+{
+  const session = fs.existsSync(path.join(exRoot, 'SESSION.md')) ? readEx('SESSION.md') : '';
+  const block = session.match(/```diff\r?\n([\s\S]*?)```/);
+  let file = null;
+  let changed = 0;
+  let wrong = 0;
+  if (block) {
+    for (const line of block[1].split(/\r?\n/)) {
+      const plusHead = line.match(/^\+\+\+\s+b\/(.+)$/);
+      const minusHead = line.match(/^---\s+a\/(.+)$/);
+      if (plusHead) { file = plusHead[1]; continue; }
+      if (minusHead) { file = minusHead[1]; continue; }
+      if (!file || (!line.startsWith('+') && !line.startsWith('-'))) continue;
+      if (line.startsWith('+++') || line.startsWith('---')) continue;
+      changed++;
+      const target = path.join(exRoot, file);
+      const added = line.startsWith('+');
+      const body = line.slice(1).trim();
+      const carried = fs.existsSync(target) && fs.readFileSync(target, 'utf8').split(/\r?\n/).map((l) => l.trim()).includes(body);
+      if (added !== carried) {
+        wrong++;
+        const short = body.length > 50 ? `${body.slice(0, 50)}…` : body;
+        note(false, `${file}: the diff ${added ? 'adds' : 'removes'} "${short}" and the file ${carried ? 'still carries' : 'does not carry'} it`);
+      }
+    }
+  }
+  note(block !== null && changed > 0 && wrong === 0, `the example's diff: ${changed} changed line(s), each read back against the file it names`);
 }
 
 console.log(failed === 0 ? 'PASS — the guide checks out against itself.' : `${failed} failure(s) — the list above is the receipt.`);
