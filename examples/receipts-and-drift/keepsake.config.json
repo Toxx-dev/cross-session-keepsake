@@ -1,0 +1,10 @@
+{
+  "_readme": "The demo config: two sessions, a numbered log, a state page, and no repos (the demo makes no hash claims). The tools resolve every path against this file's own folder.",
+  "sessions": { "dir": "sessions", "exclude": [] },
+  "drift": { "sentenceChars": 40, "rate": 1.0 },
+  "repos": [],
+  "registers": [
+    { "name": "the log", "claim": "Entry", "files": ["LOG.md"], "pattern": "^## .*?Entry\\s+(\\d+)\\b" }
+  ],
+  "notes": ["."]
+}
