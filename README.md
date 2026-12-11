@@ -40,7 +40,7 @@ It prints:
 ```
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
-  ok  the version: the README says 0.2.0, package.json says 0.2.0
+  ok  the version: the README says 0.1.0, package.json says 0.1.0
   ok  the links: 45 local link(s) across 25 page(s), 0 broken
   ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
@@ -122,7 +122,7 @@ There is no package to install: this is a document, not a library. The things th
 
 ## The version
 
-`0.2.0` — the guide's first numbered release was `0.1.0`; this one ships its first two checks as runnable tools, the receipts audit and the drift register. The number is a claim of accountability, not trust: the interface here is the page, and the page may still move.
+`0.1.0` — the first release, and the number the guide holds while its set is still being built: the notes carry what is in it now, and the release is re-cut as the artifact grows rather than renumbered for each pass. Once the set is finished and the work moves on, the next change cuts the next number. The number is a claim of accountability, not trust: the interface here is the page, and the page may still move.
 
 ## Languages
 
