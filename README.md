@@ -75,7 +75,7 @@ check.mjs — 13 page(s) to read
   ok  the example's diff: 22 changed line(s), each read back against the file it names
   ok  the example's run: the pasted output is the command's own (3 line(s))
   ok  the catalog: 11/11 shape(s) carry a specimen
-  ok  the tools: 37 checks across 2 self-test(s) — planted faults caught in both
+  ok  the tools: 39 checks across 2 self-test(s) — planted faults caught in both
 PASS — the guide checks out against itself.
 ```
 
@@ -99,11 +99,11 @@ node receipts.mjs --self-test && node drift.mjs --self-test   # planted faults, 
 
 The config's keys are spelled out in [`keepsake.config.example.json`](keepsake.config.example.json): `sessions` (the folder of JSONL, with filename prefixes to leave off the curve), `drift` (the sentence floor and the rate), and the receipts audit's `repos`, `registers`, `notes` and `origin`.
 
-**The bench.** A self-test is only worth what it catches, so the repo ships the test of the tests: `node bench/mutate.mjs` injects one plausible bug at a time into a copy of each tool and fails if the tool's own self-test still passes. The mutations sit on the boundaries — a digit cap, a separator, the sentence floor, the gap window — and a mutation whose target has moved fails as stale rather than passing quietly.
+**The bench.** A self-test is only worth what it catches, so the repo ships the test of the tests: `node bench/mutate.mjs` injects one plausible bug at a time into a copy of each tool and fails if the tool's own self-test still passes. The mutations sit on the boundaries — a digit cap, a separator, the sentence floor, the gap window — and a mutation whose target has moved fails as stale rather than passing quietly. One boundary is the machine's rather than the code's: a case mismatch is only visible where paths ignore case, so the bench names that mutation *not applicable* on a case-sensitive filesystem instead of counting a capture it cannot see — and CI runs Linux and Windows, so it is caught where it can be shown.
 
 **The receipts audit** settles the claims that name an object — a hash, a count, a log entry — and keeps one refusal: a point-in-time claim ("the tree is clean") is reported and never counted, because this reads the tree now. A claim about an object no configured repo holds fails, and its line says why — a hash in a repo the config forgot reads exactly like a false claim, so the tool names the ambiguity instead of guessing which it is. A failure is a reading, not a verdict on the work.
 
-**The drift register** measures repetition: a sentence of 40+ characters seen before is a duplicate, and the rate is the share of speech units that repeated. It keeps two shapes apart — a repeat far apart is **reference** (old context resurfacing), a repeat close together is **re-issue** (the same instruction said twice, which is process, not drift) — and reads the ceiling and the onset off your own sessions. The per-session detail names which sentences repeated, whose they were, and what shape they are. The method is the paper's: *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)) — the stores stay private; the method doesn't.
+**The drift register** measures repetition: a sentence of 40+ characters seen before is a duplicate, and the rate is the share of speech units that repeated. It keeps two shapes apart — a repeat far apart is **reference** (old context resurfacing), a repeat close together is **re-issue** (the same instruction said twice, which is process, not drift) — and reads the ceiling and the onset off your own sessions. A session whose speech never clears the floor reads **unmeasured**, not clean: its rate is 0 because nothing was counted, which is not the same as nothing repeating. The per-session detail names which sentences repeated, whose they were, and what shape they are. The method is the paper's: *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)) — the stores stay private; the method doesn't.
 
 Exit `0` is a reading, flat or not; `2` is a usage or config error; a self-test exits `1` when its planted faults stop being caught. Per-session claim audits exist ([donediff](https://pypi.org/project/donediff/), [verity-evidence](https://pypi.org/project/verity-evidence/)); what the receipts audit adds is the series — the same kind failing across sessions is a kink worth asking about.
 

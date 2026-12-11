@@ -16,6 +16,12 @@
 // where 40 characters is a lot is a high bar, and a block that repeats only in fragments shorter
 // than the floor is not measured.
 //
+// Which gives the third state, and it is not clean: a session whose speech never clears the floor
+// reads UNMEASURED. Its rate is 0 because nothing was counted, not because nothing repeated — a
+// starved session has no speech, an unmeasured one has speech and no unit. The two are named apart
+// from `clean` for the same reason the counter calls a sessionless run starved: a green word on
+// ground nothing stood on is the reading this repo exists to refuse.
+//
 // The detail reads one session sentence by sentence: which repeats happened, whose they were
 // (agent · human · mixed), and what shape they are (heading · table · list · quote · fence ·
 // prose). A rate is a number; a repeat is a question.
@@ -188,7 +194,7 @@ function count(blocks, minChars) {
   };
 }
 
-const shapeOfSession = (r) => (r.starved ? 'STARVED' : r.dup === 0 ? 'clean' : r.closePct >= 50 ? 're-issue' : 'reference');
+const shapeOfSession = (r) => (r.starved ? 'STARVED' : r.sents === 0 ? 'unmeasured' : r.dup === 0 ? 'clean' : r.closePct >= 50 ? 're-issue' : 'reference');
 const isDrift = (r, cfg) => !r.starved && r.rate > cfg.rate && shapeOfSession(r) !== 're-issue';
 
 function summarize(cfg, file, { lenient = false } = {}) {
@@ -247,7 +253,8 @@ function register(cfg) {
   for (const r of ok) {
     const size = fmtK(sizeOf(r, unit)).padStart(5);
     const on = r.onset === null ? '-' : `${Math.round(100 * r.onset)}%`;
-    console.log(`  ${path.basename(r.file).padEnd(nameW)}  ${size}  ${String(r.sents).padStart(5)}  ${String(r.dup).padStart(3)}  ${r.starved ? '    -' : `${r.rate.toFixed(2)}%`.padStart(6)}  ${on.padStart(5)}  ${r.starved ? 'STARVED' : r.shape}`);
+    const noRate = r.starved || r.sents === 0;
+    console.log(`  ${path.basename(r.file).padEnd(nameW)}  ${size}  ${String(r.sents).padStart(5)}  ${String(r.dup).padStart(3)}  ${noRate ? '    -' : `${r.rate.toFixed(2)}%`.padStart(6)}  ${on.padStart(5)}  ${r.starved ? 'STARVED' : r.shape}`);
   }
   if (excluded.length) {
     console.log(`\n  excluded from the curve, and named on purpose: ${excluded.map((r) => path.basename(r.file)).join(' · ')}`);
@@ -274,6 +281,11 @@ function detail(cfg, file) {
     return;
   }
   console.log(`  blocks  : ${r.blocks}  ·  speech units : ${r.sents}  ·  duplicated : ${r.dup}  (${r.rate.toFixed(2)}%)`);
+  if (r.sents === 0) {
+    console.log(`\n  no unit cleared the ${cfg.minChars}-character floor — nothing was measured in this session,`);
+    console.log(`  which is not the same as nothing repeating. unmeasured, not clean.`);
+    return;
+  }
   console.log(`  onset   : ${r.onset === null ? '-' : `${Math.round(100 * r.onset)}% of the session (the first repeat)`}`);
   console.log(`  shape   : ${r.shape} (median gap ${r.medGap} blocks; ${Math.round(r.closePct)}% of repeats within 20)`);
   const dups = [...r.units.values()].filter((u) => u.hits.length > 1).sort((a, b) => b.hits.length - a.hits.length);
@@ -368,6 +380,8 @@ function selfTest() {
     ].map((e) => JSON.stringify(e)).join('\n') + '\n');
     // a filename that merely CONTAINS the excluded prefix — it must stay on the curve
     const orig = write('orig-notes.jsonl', [line(5), line(6)]);
+    // speech that never clears the floor: units 0, which is unmeasured and never clean
+    const unmeasured = write('session-10-unmeasured.jsonl', ['Short line one.', 'Short line two.', 'Short line one.']);
     fs.writeFileSync(path.join(dir, 'keepsake.config.json'), JSON.stringify({
       sessions: { dir: 'sessions', exclude: ['rig-'] },
       drift: { sentenceChars: 40, rate: 1.0 },
@@ -375,12 +389,13 @@ function selfTest() {
     fs.writeFileSync(path.join(dir, 'zero.json'), JSON.stringify({ sessions: { dir: 'sessions' }, drift: { rate: 0 } }));
 
     const conf = loadConfig(path.join(dir, 'keepsake.config.json'));
-    const rows = [clean, ref, reissue, starved, rig, forty, thirtyNine, caseFile, gap20File, gap21File, mixedFile, orig].map((f) => summarize(conf, f));
-    const [s1, s2, s3, s4, rigRow, f40, f39, caseRow, g20, g21, mixed, origRow] = rows;
+    const rows = [clean, ref, reissue, starved, rig, forty, thirtyNine, caseFile, gap20File, gap21File, mixedFile, orig, unmeasured].map((f) => summarize(conf, f));
+    const [s1, s2, s3, s4, rigRow, f40, f39, caseRow, g20, g21, mixed, origRow, unm] = rows;
     note(s1.rate === 0 && s1.shape === 'clean', 'the clean session reads 0% and clean');
     note(s2.shape === 'reference' && isDrift(s2, conf), 'the far repeat reads as reference, and as drift');
     note(s3.shape === 're-issue' && !isDrift(s3, conf), 'the close repeat reads as re-issue, and not as drift');
     note(s4.starved && s4.shape === 'STARVED', 'a session with no speech is starved, not clean');
+    note(unm.sents === 0 && unm.shape === 'unmeasured' && !isDrift(unm, conf), 'a session whose units never clear the floor is unmeasured, not clean');
     note(f40.sents === 2 && f39.sents === 1, 'a unit of exactly 40 characters counts and one of 39 does not');
     note(caseRow.dup === 1, 'a repeat that differs only in case is a repeat');
     note(g20.shape === 're-issue' && g21.shape === 'reference', 'a repeat exactly 20 blocks apart is close together, and 21 is not');

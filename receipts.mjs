@@ -315,9 +315,12 @@ function audit(cfg, registers, mine) {
         const negated = /\b(not|never|haven't|hasn't|didn't|did not|no)\b[^.!?]{0,20}\bpushed\b/i.test(s) || /\bunpushed\b/i.test(s);
         if (!negated && /\bpushed\b/i.test(s)) {
           // a pushed claim takes the named object from backticks, or from a bare hex token — in a
-          // pushed sentence a 7+-character hex word is the hash, and the claim is settled by THAT
-          // hash on origin/<branch>, never by where HEAD happens to be.
-          const mh = s.match(/`([0-9a-f]{7,40})`/) || s.match(/\b([0-9a-f]{7,40})\b/i);
+          // pushed sentence a 7+-character hex word is the hash and the claim is settled by THAT
+          // hash on origin/<branch>, never by where HEAD happens to be. The bare token must carry a
+          // digit: "effaced", "defaced" and "acceded" are words, not objects, and a false failure
+          // is as wrong a reading as a false ok. A backticked hash needs no such guard — a backtick
+          // is a claim.
+          const mh = s.match(/`([0-9a-f]{7,40})`/) || s.match(/\b(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b/i);
           const hash = mh ? mh[1] : null;
           if (hash) {
             const isCommit = commitIn(cfg.origin.repo, hash);
@@ -545,6 +548,7 @@ function selfTest() {
     const s7 = write('session-07-unreadable.jsonl', []);
     fs.writeFileSync(s7, 'not json at all\n');
     const s8 = write('session-08-noclaim.jsonl', [{ seq: 1, role: 'assistant', text: 'The weather is fine today, and the tea is ready.' }]);
+    const s9 = write('session-09-wordlike.jsonl', [{ seq: 1, role: 'assistant', text: 'I pushed the effaced copy to origin.' }]);
 
     const cfgPath = path.join(dir, 'keepsake.config.json');
     fs.writeFileSync(cfgPath, JSON.stringify({
@@ -575,6 +579,8 @@ function selfTest() {
     note(r3.claims.some((c) => c.kind === 'count: sections' && /no note named state/.test(c.got)), 'a case-mismatched note is caught');
     note(r3.claims.filter((c) => c.kind === 'pushed').length === 1 && r3.claims.some((c) => c.kind === 'pushed' && !c.ok), 'a pushed hash is settled by the hash on origin, and a negated "not pushed" is not a claim');
     note(!r3.claims.some((c) => /9 sections/.test(c.claim)), 'a fenced example is not a claim');
+    const r9 = a(s9);
+    note(r9.claims.length === 1 && r9.claims[0].kind === 'pushed' && / vs /.test(r9.claims[0].got), 'a hex-shaped English word is not read as a hash — the pushed claim falls to HEAD vs origin, named');
     const r4 = a(s4);
     note(r4.claims.length === 1 && r4.claims[0].ok, 'a capitalised role is read');
     note(readSession(s5).mine.length === 0, 'a user-only session is starved, not clean');

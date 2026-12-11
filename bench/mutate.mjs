@@ -11,6 +11,12 @@
 // The bugs are all one edit to the shipped source: a boundary moved, a class dropped, a guard
 // removed, a comparison inverted. Each has a fixture that sits on the boundary it moves.
 //
+// One boundary belongs to the machine and not to the code: a case mismatch is only visible where
+// paths are case-insensitive, so on a case-sensitive filesystem that mutation can neither be
+// caught nor missed. The bench names it NOT APPLICABLE there rather than counting it — a capture
+// it cannot see is not a capture, and a miss it cannot see is not a miss. CI runs both platforms,
+// so the boundary is proved where it exists instead of being assumed where it does not.
+//
 //   node bench/mutate.mjs
 //
 // exit 0 every mutation caught · 1 a mutation was missed, or its target moved in the source
@@ -24,6 +30,15 @@ import { execFileSync } from 'node:child_process';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'keepsake-mutate-'));
 
+// The machine's own boundary, read once: a file written as `casecheck.tmp` and found again as
+// `CASECHECK.TMP` means this filesystem ignores case, which is the only place a case mismatch
+// can be shown to a tool.
+const caseInsensitiveFs = (() => {
+  const probe = path.join(dir, 'casecheck.tmp');
+  fs.writeFileSync(probe, 'x');
+  try { return fs.existsSync(path.join(dir, 'CASECHECK.TMP')); } finally { fs.rmSync(probe, { force: true }); }
+})();
+
 const mutations = [
   ['receipts.mjs', 'the count reader loses comma separators', String.raw`(\d[\d,]*)\s+(sections|numbered items)`, String.raw`(\d+)\s+(sections|numbered items)`],
   ['receipts.mjs', 'the entry reader loses comma separators', String.raw`(\\d[\\d,]*)\\b`, String.raw`(\\d+)\\b`],
@@ -34,7 +49,7 @@ const mutations = [
   ['receipts.mjs', 'objectAt accepts any string', "const t = gitAt(r, ['cat-file', '-t', hash]);", "const t = 'commit';"],
   ['receipts.mjs', 'the note resolves to the first link, not the nearest', 'if (before.length) return before[before.length - 1];', 'if (before.length) return refs[0];'],
   ['receipts.mjs', 'the notes-root containment check removed', 'if (!p.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) continue;', 'if (false) continue;'],
-  ['receipts.mjs', 'the case-exact check removed', 'if (!caseExact(path.dirname(p), path.basename(p))) continue;', 'if (false) continue;'],
+  ['receipts.mjs', 'the case-exact check removed', 'if (!caseExact(path.dirname(p), path.basename(p))) continue;', 'if (false) continue;', 'case-insensitive-fs'],
   ['receipts.mjs', 'pushed settled by commit alone, not by origin', 'const ok = isCommit && onOrigin(cfg.origin.repo, hash);', 'const ok = isCommit;'],
   ['receipts.mjs', 'the BOM strip removed', "text = text.replace(/^\\uFEFF/, '');", 'text = text;'],
   ['receipts.mjs', 'the group-1 guard removed', 'if (!Number.isFinite(n)) die(', 'if (false) die('],
@@ -49,13 +64,18 @@ const mutations = [
   ['drift.mjs', 'the exclusion matches anywhere instead of the prefix', 'cfg.exclude.some((x) => path.basename(file).startsWith(x))', 'cfg.exclude.some((x) => path.basename(file).includes(x))'],
 ];
 
-let caught = 0, missed = 0, stale = 0;
-for (const [file, label, find, repl] of mutations) {
+let caught = 0, missed = 0, stale = 0, notApplicable = 0;
+for (const [file, label, find, repl, needs] of mutations) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   const occurrences = source.split(find).length - 1;
   if (occurrences !== 1) {
     stale++;
     console.log(`STALE   ${file} — ${label}\n        the target occurs ${occurrences} time(s) in the source, not once`);
+    continue;
+  }
+  if (needs === 'case-insensitive-fs' && !caseInsensitiveFs) {
+    notApplicable++;
+    console.log(`N/A     ${file} — ${label}\n        this filesystem is case-sensitive, so the boundary cannot show here — named, not counted`);
     continue;
   }
   const copy = path.join(dir, file);
@@ -71,5 +91,5 @@ for (const [file, label, find, repl] of mutations) {
 }
 
 fs.rmSync(dir, { recursive: true, force: true });
-console.log(`\nbench: ${mutations.length} mutations · ${caught} caught · ${missed} missed · ${stale} stale`);
+console.log(`\nbench: ${mutations.length} mutations · ${caught} caught · ${missed} missed · ${notApplicable} not applicable on this filesystem · ${stale} stale`);
 process.exit(missed || stale ? 1 : 0);
