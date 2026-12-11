@@ -13,5 +13,5 @@
 
 ## Next
 
-  Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test that a one-letter word disappears
+  Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that the one-letter word disappears
   For:  so the ranking stops being topped by "the" and "and", which a reader of any text already knows

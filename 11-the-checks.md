@@ -79,7 +79,7 @@ done
 
 ## The out-the-door order
 
-The first two automations are named above: **the receipts audit** and **the drift register**. They are the two checks we found no shipped equivalent for — the field's survey reads mechanisms and benchmarks, not practitioner counters. They are the pair that turns the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
+The first two automations are named above: **the receipts audit** and **the drift register**. They are the two checks we found no shipped equivalent for in the surveyed tools. They are the pair that turns the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
 
 ## For the agent — the catalog, run by hand
 

@@ -16,9 +16,12 @@
 //   9. the example: every file under files/ is named in the annotation, and every name is a file
 //  10. the example's annotation: every line of every file is quoted, in order
 //  11. the example's pickup: Next and For are both there, and Next names a file that exists
-//  12. the example's card: the claim names files that exist, and the question is not empty
+//  12. the example's card: the claim names files that exist, and the question is not a courtesy
 //  13. the example's ledger: the failure row's four fields, and the log newest-first
-//  14. the example's diff: every added line is in the file it names, every removed line is not
+//  14. the example's diff: every added line is in the file it names, every removed line is not,
+//      and every hunk's line counts add up
+//  15. the example's run: the pasted test output is executed, not trusted
+//  16. the catalog: every shape row carries the specimen the page promises
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
@@ -32,6 +35,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -153,7 +157,8 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   for (const page of pages) {
     // a count claim governs the list under it, so the page is read section by section
     for (const section of prose(page.text).split(/^#{2,3} /m)) {
-      const items = (section.match(/^\*\*\d+\./gm) || []).length;
+      // both shapes a numbered list is written in: "**1. text" and "1. **text"
+      const items = (section.match(/^\*\*\d+\./gm) || []).length + (section.match(/^\d+\.\s+\*\*/gm) || []).length;
       if (!items) continue;
       const claim = section.match(new RegExp(`\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|\\d+)\\s+(${COUNTABLE})\\b`, 'i'));
       if (!claim) continue;
@@ -168,16 +173,21 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
 // ── 5 · the titles: a note's title number is its filename number ──────────────────────────
 {
   let mismatched = 0;
+  let untitled = 0;
   for (const page of pages) {
     const fileNumber = Number(page.name.slice(0, 2));
     const title = page.text.match(/^#\s*(\d+)\s*·/m);
-    if (!title) { continue; }
+    if (!title) {
+      untitled++;
+      note(false, `${page.name}: no "# N ·" title — the file carries a number and the page does not`);
+      continue;
+    }
     if (Number(title[1]) !== fileNumber) {
       mismatched++;
       note(false, `${page.name}: the title says ${title[1]}, the filename says ${fileNumber}`);
     }
   }
-  note(mismatched === 0, `the titles: ${notes.length} note(s) carry their own number`);
+  note(mismatched === 0 && untitled === 0, `the titles: ${notes.length} note(s) carry their own number`);
 }
 
 // ── 6 · the halves: every note carries the agent's half ───────────────────────────────────
@@ -208,7 +218,12 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
     const absent = needles.filter((n) => !found.text.includes(n));
     if (absent.length) { bad++; note(false, `templates/${file}: missing ${absent.join(' · ')}`); }
   }
-  note(bad === 0, `the templates: ${templates.length} copy-me file(s) carry the shape the guide names`);
+  const named = Object.keys(required).length;
+  const extras = templates.filter((t) => !(t.name.replace('templates/', '') in required)).map((t) => t.name);
+  note(
+    bad === 0 && templates.length === named,
+    `the templates: ${named} named file(s), ${templates.length} on disk — ${bad === 0 ? 'all carry the shape' : `${bad} do not`}${extras.length ? ` · unvalidated: ${extras.join(', ')}` : ''}`,
+  );
 }
 
 // ── 8 · the sources: every external link answers, or is named when it does not ────────────
@@ -321,15 +336,21 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   for (const state of ['files/STATE-before.md', 'files/STATE-after.md']) {
     if (!fs.existsSync(path.join(exRoot, state))) { ok = false; note(false, `${state}: missing — the example needs both ends of the pickup`); continue; }
     const text = readEx(state);
-    const step = text.match(/^\s*Next:\s*(.+)$/m);
-    const aim = text.match(/^\s*For:\s*(.+)$/m);
+    const step = text.match(/^[ \t]*Next:[ \t]*(.+)$/m);
+    const aim = text.match(/^[ \t]*For:[ \t]*(.+)$/m);
     if (!step || !aim) {
       ok = false;
       note(false, `${state}: the pickup is missing its ${step ? 'For' : 'Next'} line`);
       continue;
     }
     const names = [...step[1].matchAll(/[A-Za-z0-9_./-]+\.(?:mjs|js|md|txt|json|ya?ml)\b/g)].map((m) => m[0]);
-    const absent = names.filter((n) => !exFiles.some((f) => path.basename(f) === path.basename(n)));
+    // a path is resolved where it would be read from, not just by its last segment
+    const resolves = (n) => (n.startsWith('files/')
+      ? fs.existsSync(path.join(exRoot, n))
+      : n.includes('/')
+        ? fs.existsSync(path.join(exRoot, 'files', n))
+        : exFiles.some((f) => path.basename(f) === n));
+    const absent = names.filter((n) => !resolves(n));
     if (!names.length) { ok = false; note(false, `${state}: the Next line names no file — that is a topic, not an action`); }
     if (absent.length) { ok = false; note(false, `${state}: the Next line names ${absent.join(', ')} and the example has no such file`); }
   }
@@ -341,14 +362,17 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
 // is a courtesy ("no concerns") has not been read yet.
 {
   const card = fs.existsSync(path.join(exRoot, 'files/CARD.md')) ? readEx('files/CARD.md') : '';
-  const claim = card.match(/^\*\*Claim\*\*\s*—\s*(.+)$/m);
+  const claim = card.match(/^\*\*Claim\*\*[ \t]*—[ \t]*(.+)$/m);
   const heads = ['## The diff', '## Read first', '## The question'].filter((h) => card.includes(h));
   const paths = claim ? [...claim[1].matchAll(/[A-Za-z0-9_./-]+\.(?:mjs|js|md|txt|json|ya?ml)\b/g)].map((m) => m[0]) : [];
   const absent = paths.filter((p) => !fs.existsSync(path.join(exRoot, p)));
   const question = (card.split(/^## The question\s*$/m)[1] ?? '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  // "No concerns" is not a question — the template says so, so the check says so too
+  const courtesy = /^(no concerns|nothing\b|no issues|looks good|all good|lgtm|none\b)/i.test(question);
+  const asked = question.length > 40 && !courtesy;
   note(
-    claim !== null && heads.length === 3 && paths.length > 0 && absent.length === 0 && question.length > 40,
-    `the example's card: the claim names ${paths.length} file(s), ${absent.length} absent · ${heads.length}/3 sections · the question ${question.length > 40 ? 'is asked' : 'is empty'}`,
+    claim !== null && heads.length === 3 && paths.length > 0 && absent.length === 0 && asked,
+    `the example's card: the claim names ${paths.length} file(s), ${absent.length} absent · ${heads.length}/3 sections · the question ${asked ? 'is asked' : courtesy ? 'is a courtesy' : 'is empty'}`,
   );
 }
 
@@ -357,7 +381,12 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
 // newest first — the shape of "append at the top, never edit yesterday".
 {
   const failures = fs.existsSync(path.join(exRoot, 'files/FAILURES.md')) ? readEx('files/FAILURES.md') : '';
-  const fields = ['shape:', 'recognition:', 'action:', 'specimen:'].filter((f) => failures.includes(f));
+  // a field that is present but empty is a label, not a row — and spaces, not \s: a newline
+  // after the colon would let an empty field capture the line below it
+  const fields = ['shape', 'recognition', 'action', 'specimen'].filter((f) => {
+    const line = failures.match(new RegExp(`^[ \\t]*(?:[-*#>]+[ \\t]*)?${f}:[ \\t]*(.+)$`, 'im'));
+    return line !== null && line[1].trim().length >= 10;
+  });
   const log = fs.existsSync(path.join(exRoot, 'files/LOG.md')) ? readEx('files/LOG.md') : '';
   const dates = [...log.matchAll(/^##\s+(\d{4}-\d{2}-\d{2})/gm)].map((m) => m[1]);
   const ordered = dates.every((d, i) => i === 0 || dates[i - 1] >= d);
@@ -376,15 +405,39 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   let file = null;
   let changed = 0;
   let wrong = 0;
+  let hunk = null;
+  // a hunk header is a claim about how many lines the hunk carries — the same rule as every
+  // other count in this file, applied to the diff itself
+  const closeHunk = () => {
+    if (!hunk) return;
+    if (hunk.old !== hunk.seenOld || hunk.new !== hunk.seenNew) {
+      wrong++;
+      note(false, `the diff's hunk says -${hunk.old} +${hunk.new} and carries ${hunk.seenOld} old / ${hunk.seenNew} new line(s)`);
+    }
+    hunk = null;
+  };
   if (block) {
     for (const line of block[1].split(/\r?\n/)) {
+      const hunkHead = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+      if (hunkHead) {
+        closeHunk();
+        hunk = { old: Number(hunkHead[2] ?? 1), new: Number(hunkHead[4] ?? 1), seenOld: 0, seenNew: 0 };
+        continue;
+      }
       const plusHead = line.match(/^\+\+\+\s+b\/(.+)$/);
       const minusHead = line.match(/^---\s+a\/(.+)$/);
       if (plusHead) { file = plusHead[1]; continue; }
       if (minusHead) { file = minusHead[1]; continue; }
-      if (!file || (!line.startsWith('+') && !line.startsWith('-'))) continue;
+      if (!file) continue;
+      if (line.startsWith(' ')) {
+        if (hunk) { hunk.seenOld++; hunk.seenNew++; }
+        continue;
+      }
+      if (!line.startsWith('+') && !line.startsWith('-')) continue;
       if (line.startsWith('+++') || line.startsWith('---')) continue;
       changed++;
+      if (!hunk) { wrong++; note(false, `the diff has a changed line outside any hunk`); continue; }
+      if (line.startsWith('+')) hunk.seenNew++; else hunk.seenOld++;
       const target = path.join(exRoot, file);
       const added = line.startsWith('+');
       const body = line.slice(1).trim();
@@ -395,8 +448,43 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
         note(false, `${file}: the diff ${added ? 'adds' : 'removes'} "${short}" and the file ${carried ? 'still carries' : 'does not carry'} it`);
       }
     }
+    closeHunk();
   }
   note(block !== null && changed > 0 && wrong === 0, `the example's diff: ${changed} changed line(s), each read back against the file it names`);
+}
+
+// ── 15 · the example's run: the pasted output is executed, not trusted ─────────────────────
+// The boot's block is the before-run and cannot be reproduced from this tree; the merge beat's
+// block is the last one, and it is the one a reader checks the code against.
+{
+  const session = fs.existsSync(path.join(exRoot, 'SESSION.md')) ? readEx('SESSION.md') : '';
+  const blocks = [...session.matchAll(/```text\r?\n\$ node test\.mjs\r?\n([\s\S]*?)```/g)].map((m) => m[1].trimEnd());
+  const pasted = blocks.length ? blocks[blocks.length - 1] : null;
+  let live = '';
+  try {
+    live = execFileSync(process.execPath, ['test.mjs'], { cwd: path.join(exRoot, 'files', 'project'), encoding: 'utf8' }).trimEnd();
+  } catch (e) {
+    live = String(e.stdout ?? e.message ?? '').trimEnd();
+  }
+  const same = pasted !== null && live === pasted;
+  note(
+    same,
+    pasted === null
+      ? "the example's run: no pasted `node test.mjs` output to check against"
+      : same
+        ? `the example's run: the pasted output is the command's own (${live.split('\n').length} line(s))`
+        : `the example's run: the pasted output and a live run disagree — first line back: ${JSON.stringify(live.split('\n')[0])}`,
+  );
+}
+
+// ── 16 · the catalog: every shape carries the specimen the page promises ───────────────────
+// "A warning with no specimen is a sentiment" is the page's own sentence; two rows broke it
+// before this check existed.
+{
+  const catalog = pages.find((p) => p.name === '07-failures.md');
+  const rows = catalog ? [...catalog.text.matchAll(/^\*\*(\d+)\./gm)].length : 0;
+  const specimens = catalog ? (catalog.text.match(/\*Specimen:\*/g) || []).length : 0;
+  note(catalog !== undefined && rows > 0 && specimens === rows, `the catalog: ${specimens}/${rows} shape(s) carry a specimen`);
 }
 
 console.log(failed === 0 ? 'PASS — the guide checks out against itself.' : `${failed} failure(s) — the list above is the receipt.`);

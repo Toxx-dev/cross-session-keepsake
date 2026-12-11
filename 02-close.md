@@ -1,6 +1,6 @@
 # 2 · The close — the write that matters
 
-Most people put their effort into the **opening** — the greeting, the persona, the system prompt. That is the easy half, and it is the half that gets tested least.
+It is tempting to put the effort into the **opening** — the greeting, the persona, the system prompt. It is the half that gets tested least.
 
 The half that decides whether a long-running system is usable is the **close**: what the session leaves behind for the next one.
 

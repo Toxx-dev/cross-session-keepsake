@@ -2,7 +2,7 @@
 
 ![ci](https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml/badge.svg)
 
-**The handbook for running an AI agent across sessions — the loop that makes memory work.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, an example session you can read start to finish, and a self-test that checks the guide against itself. From [Breath Mark](https://breathmark.team).
+**The handbook for running an AI agent across sessions — the loop that makes memory work in every session we run.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, an example session you can read start to finish, and a self-test that checks the guide against itself. From [Breath Mark](https://breathmark.team).
 
 This is how to run a cross-session system one particular way: the rituals, the file structure they land on, the failures that shaped both, the wins that survived, the approach behind all of it — and where each piece came from, with the receipts. Written for humans and agents, page by page, each page a single sitting.
 
@@ -42,11 +42,13 @@ check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
   ok  the version: the README says 0.1.0, package.json says 0.1.0
   ok  the links: 40 local link(s) across 25 page(s), 0 broken
+  ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
   ok  07-failures.md: says "Eleven shapes" and lists 11
+  ok  10-the-field.md: says "Five things" and lists 5
   ok  the titles: 11 note(s) carry their own number
   ok  the halves: 11 of 11 note(s) carry a "For the agent" section
-  ok  the templates: 4 copy-me file(s) carry the shape the guide names
+  ok  the templates: 4 named file(s), 4 on disk — all carry the shape
   ok  external https://adr.github.io answers 200
   ok  external https://arxiv.org/abs/2603.07670 answers 200
   ok  external https://breathmark.team answers 200
@@ -68,17 +70,19 @@ check.mjs — 13 page(s) to read
   ok  the example's card: the claim names 3 file(s), 0 absent · 3/3 sections · the question is asked
   ok  the example's ledger: 4/4 row fields · 2 dated log entries, newest first
   ok  the example's diff: 22 changed line(s), each read back against the file it names
+  ok  the example's run: the pasted output is the command's own (3 line(s))
+  ok  the catalog: 11/11 shape(s) carry a specimen
 PASS — the guide checks out against itself.
 ```
 
-`check.mjs` is the guide's self-test, and every line above is a check that can fail: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
+`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
 
 ## Getting it
 
 - **Clone and read** — the notes are plain markdown; they read in any editor, on any machine.
-- **Read it on GitHub** — every note renders as a page; the guide is eleven pages and this README.
+- **Read it on GitHub** — every note renders as a page; the guide is eleven notes, this README and START.
 
-There is no package to install: this is a document, not a library. The only thing that runs is the self-test.
+There is no package to install: this is a document, not a library. The only things that run are the self-test and the example's little counter.
 
 ## What it does not do
 

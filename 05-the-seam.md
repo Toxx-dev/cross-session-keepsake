@@ -14,7 +14,7 @@ A card is the PR, flattened: what changed, file by file, and the claim of what i
 
 The session that wrote the work brings the disk. The human brings the want. A diff cannot say whether it is what they meant, and their intent cannot say whether it landed.
 
-So the card is read by both, and the review is a check on the hand-off's clarity before it is a check on the code: a step that was invented to fill a gap the pickup left surfaces here, while it is still cheap to name. A ritual this small has caught drift that no check I wrote would have — and the place it catches it is always the same: the card said one thing, and the disk said another.
+So the card is read by both, and the review is a check on the hand-off's clarity before it is a check on the code: a step that was invented to fill a gap the pickup left surfaces here, while it is still cheap to name. A ritual this small has caught drift that no check I wrote would have — and again and again, the shape is the same: the card said one thing, and the disk said another.
 
 ## The green, and what happens after
 

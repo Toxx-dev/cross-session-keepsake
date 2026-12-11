@@ -30,13 +30,13 @@ The file it read: [`files/STATE-before.md`](files/STATE-before.md).
 
 The work itself is small — a `--top` branch, a ranking, a tie rule, a test that compares words instead of counting rows. Small on purpose: the loop is the subject, and a bigger change would turn this page into a second guide.
 
-The interesting part is the near miss. The first version of the new assertion counted the rows the ranking printed, and passed. The ranking was wrong — a four-way tie had come out in hash order, and the test never looked at a word. The session caught it by reading the output instead of the green light, which is the whole of [note 4](../../04-checks.md), and wrote it down before it could happen twice.
+The interesting part is the near miss. The first version of the new assertion counted the rows the ranking printed, and passed. The ranking was wrong — a four-way tie had come out in the order the words first appeared, which is one of the two answers the card goes on to ask about — and the test never looked at a word. The session caught it by reading the output instead of the green light, which is the whole of [note 4](../../04-checks.md), and wrote it down before it could happen twice.
 
 So the close was four writes:
 
 - the state, rewritten to say what is now true, with a pickup whose next line names its aim — the two lines that let a stranger start;
 - one dated entry at the top of the log, with the older entry untouched;
-- one row in the failure ledger, its four fields filled, its specimen written from the actual run;
+- one row in the failure ledger — the four fields the template names, and the fix beside them — its specimen written from the actual run;
 - the work left on a branch, and a card written for whoever reads next.
 
 The files it left: [`files/STATE-after.md`](files/STATE-after.md) · [`files/LOG.md`](files/LOG.md) · [`files/FAILURES.md`](files/FAILURES.md).
@@ -108,7 +108,7 @@ index 588d7d2..6bb36b2 100644
  process.exit(failed ? 1 : 0);
 ```
 
-The load-bearing lines are not in `count.mjs`. They are the three in `test.mjs`: two assertions that checked shape are gone, and three that compare strings are in their place. A reviewer who reads only the tool sees a feature. A reviewer who reads the test sees what the session learned.
+The load-bearing lines are not in `count.mjs`. They are in `test.mjs`: the one assertion that counted the pieces of the output is gone, and two that compare strings are in its place — beside the counts assertion that was already a string comparison. A reviewer who reads only the tool sees a feature. A reviewer who reads the test sees what the session learned.
 
 The file: [`files/CARD.md`](files/CARD.md).
 

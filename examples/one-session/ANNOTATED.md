@@ -80,9 +80,9 @@ A limitation the session found and did not fix, written down so nobody spends an
 
 > ## Next
 
-The heading the next session starts from — written on the merged tree, after the second reading.
+The heading the next session starts from — written at the close, on the tree the merge then confirmed.
 
->   Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test that a one-letter word disappears
+>   Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that the one-letter word disappears
 
 The next action names the flag, the file, and the test that would prove it. That is what "executable by a stranger" means.
 
@@ -154,7 +154,7 @@ How to catch it next time, written as a condition rather than a feeling.
 
 What to do instead, in one instruction.
 
-> - specimen: the first `--top` run passed on `rows.length === 4` while the third word was not the third most frequent — the tie had come out in hash order, and the test never looked at a word.
+> - specimen: the first `--top` run passed on `rows.length === 4` while the third word was not the third most frequent — the tie had come out in the order the words first appeared, one of the two answers, and the test never looked at a word.
 
 The concrete event, with its numbers. A warning with no specimen attached is a sentiment.
 
@@ -172,7 +172,7 @@ A pointer into the guide's catalog, so the example and the guide agree on the na
 
 The hand-off's own name.
 
-> **Claim** — `files/project/count.mjs` gains `--top N`, and `files/project/test.mjs` gains the assertions that make that a receipt: the counts, the top three, and the order of the tie. `files/project/sample.txt` is unchanged.
+> **Claim** — `files/project/count.mjs` gains `--top N`, and `files/project/test.mjs` gains the assertions that make it one: the top three and the order of the tie, beside the counts comparison that was already there. `files/project/sample.txt` is unchanged.
 
 The change in one line, naming the files. A claim that names its files can be checked against them; one that does not is a description.
 
@@ -184,9 +184,9 @@ File by file, read before the claim is taken on trust.
 
 The detail a reviewer needs to see the change's shape: the old output survives, so the change is additive.
 
-> - `test.mjs` — two assertions that checked shape are replaced by three that compare strings: the counts, the top three, the tie's order.
+> - `test.mjs` — the assertion that counted the pieces of the output is replaced by two that compare strings: the top three and the tie's order. The counts assertion was already a string comparison and is untouched.
 
-The line that matters most on this card: the test changed from counting to comparing.
+The line that matters most on this card: one assertion that counted the output's pieces became two that compare values.
 
 > - `sample.txt` — unchanged. It already holds a four-way tie at two occurrences, which is what makes the order visible at all.
 
@@ -280,7 +280,7 @@ One line, always. The counts are the tool's contract, and the flag adds to them 
 
 > if (rest[0] === '--top') {
 
-The flag is checked by name, not by position — the mode is explicit in the command.
+The flag is read by name from the first argument after the file — the mode is explicit in the command.
 
 >   const size = Number(rest[1] ?? 3);
 

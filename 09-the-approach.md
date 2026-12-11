@@ -32,7 +32,7 @@ The human's pattern engine catches what the agent's misses, and the other way ar
 
 ## The one line this page exists to say
 
-> **The difference between a setup copied from a bot and a system that works is that the system can tell you why — every step, and what each step is for — and it watches so that nobody has to be punished for a miss.**
+> **The difference between a setup copied from a template and a system that works is that the system can tell you why — every step, and what each step is for — and it watches so that nobody has to be punished for a miss.**
 
 Copy the rituals and you get the shape. Keep the disposition and you get the system.
 

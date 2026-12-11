@@ -50,7 +50,7 @@ Put them in `STATE.md`, replacing what was there, and append a dated entry to `L
 
 ## 5 · The boot (one minute, next time)
 
-Read `STATE.md` before anything else — the whole page, not the first lines. Run the check. Then say, in your first message, where things stand, what the check said, and what you are about to do.
+If the project lives in a repository you share, pull first — a boot on stale memory is worse than no boot. Then read `STATE.md` before anything else in the project — the whole page, not the first lines. Run the check. Then say, in your first message, where things stand, what the check said, and what you are about to do.
 
 That last part is not ceremony. A session that opens on the work without a word skipped the read, and the skip produces the worst kind of wrong answer: fluent, confident, and about a state that was true yesterday.
 

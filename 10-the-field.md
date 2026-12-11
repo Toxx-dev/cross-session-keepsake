@@ -7,7 +7,7 @@ A note on the sources before the claims: vendor pages are vendor documentation, 
 ## The field recommends this loop
 
 - **Read the state before acting** — Cline's Memory Bank: *"I MUST read ALL memory bank files at the start of EVERY task — this is not optional"* ([Memory Bank](https://docs.cline.bot/best-practices/memory-bank)); Claude Code machine-loads `CLAUDE.md` and a memory index every session ([memory docs](https://code.claude.com/docs/en/memory)).
-- **Write the hand-off before stopping** — Cline updates `activeContext.md` after each session; Claude Code writes ongoing work and decisions automatically; Anthropic's unattended-run checklist demands the run know *"what done looks like"* and end in *"a person approving the merge"* ([best practices](https://code.claude.com/docs/en/best-practices)).
+- **Write the hand-off before stopping** — Cline keeps `activeContext.md` current, its most frequently updated file; Claude Code writes ongoing work and decisions automatically; Anthropic's unattended-run checklist demands the run know *"what done looks like"* and end in *"a person approving the merge"* ([best practices](https://code.claude.com/docs/en/best-practices)).
 - **Claims need evidence** — Claude Code, near-verbatim: *"ask Claude for evidence: the command it ran and its output, or the screenshot. 'All tests pass' on its own tells you very little"* ([best practices](https://code.claude.com/docs/en/best-practices)).
 - **A human approves the merge** — the field's own table asks *who has the last word*, names *"Claude's summary of what it did"* as the default answer, and settles on *"branch protection, a person who approves the merge"* — and, for *"anything else you can't take back"*, *"a person approving"* ([best practices](https://code.claude.com/docs/en/best-practices)).
 - **Failures logged, blameless, and reviewed** — SRE postmortems, and the field's own phrasing of this guide's rule: *"An unreviewed postmortem might as well never have existed"* ([postmortem culture](https://sre.google/sre-book/postmortem-culture/)).
@@ -17,15 +17,15 @@ A note on the sources before the claims: vendor pages are vendor documentation, 
 
 - **One page instead of six files** — the smallest set of high-signal tokens wins as context degrades ([Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)); files over ~200 lines *"may reduce adherence"* ([memory docs](https://code.claude.com/docs/en/memory)).
 - **Decisions carry reasons** — the entire definition of an ADR ([adr.github.io](https://adr.github.io)); Google's review standard: comments explain *why* ([eng-practices](https://google.github.io/eng-practices/review/reviewer/looking-for.html)).
-- **The step and the aim** — the field's own evidence: confabulation occurs *even when the correct answer is already present in the loaded context* ([ICML 2026 workshop, CHD](https://icml.cc/virtual/2026/77881)). A step without an aim invites the invention of one.
+- **The step and the aim** — the field's own evidence: confabulation occurs *even when the correct answer is already present in the loaded context* ([ICML 2026 workshop, CHD](https://icml.cc/virtual/2026/77881)). A step without an aim invites the invention of one — an inference from that evidence, not a measurement of it.
 
 ## What this system adds
 
-Five things this guide carries that the surveyed field does not — stated plainly, with the nearest field equivalent named where one exists:
+Five things this guide carries that we did not find in the surveyed field — stated plainly, with the nearest field equivalent named where one exists:
 
 1. **The unbacked-claims counter as a drift reading.** A running tally of claims that could not be backed, read as a class rather than as instances — a compass, never a scold. The field measures memory with external benchmarks; the counter is an in-loop measure, and no shipped system was found that runs one.
 2. **The stranger test for the Next line.** "Knows what done looks like" is the field's phrase; the test operationalizes it — could someone new to the project fire on that sentence alone?
-3. **The present-tense, reason-carrying, single-instruction hand-off.** The field's hand-offs are free-form summaries; the discipline here is stricter, and the field's own confabulation evidence supports it.
+3. **The present-tense, reason-carrying, single-instruction hand-off.** The hand-off files in the surveyed tools are written for a reader catching up; the discipline here is stricter — present tense, a reason, one instruction — and the field's own confabulation evidence supports it.
 4. **The silence rule.** Nothing merges on a silence — the human's word is the merge. Stricter than any shipped default we found, and the field's own guidance (*"a person approving… anything else you can't take back"*) points the same way.
 5. **The post-merge re-read, as a named beat.** The field re-reads state from disk after compaction; naming the re-run of checks and state after a merge is what makes it load-bearing in a merge-on-the-word workflow.
 

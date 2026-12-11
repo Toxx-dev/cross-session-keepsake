@@ -1,6 +1,6 @@
 # One session, start to finish
 
-This is the loop shown rather than described: one small project, followed from a boot through its close, its card, its merge, and the next boot. The session is constructed — a real week carries noise a guide cannot use — but the files are not. Each one under `files/` is written the way a session would leave it, and the guide's self-test checks that every line of them is quoted in the annotation, so the example cannot drift away from itself.
+This is the loop shown rather than described: one small project, followed from a boot through its close, its card, its merge, and the next boot. The session is constructed — a real week carries noise a guide cannot use — but the files are not. Each one under `files/` is written the way a session would leave it, and the guide's self-test checks that every line of them is quoted in the annotation, so the quoted lines cannot drift from the files.
 
 Read it in this order:
 

@@ -18,7 +18,7 @@ The failures page is how the system recognizes itself going wrong. This page is 
 
 **8. Research before build.** Ten minutes of plan before three hours of build. *Why it won:* the expensive failures were missed assumptions, and a plan that names its assumptions — and what would prove them wrong — catches the miss while it is still a sentence.
 
-**9. The falsifier.** Before a claim about the system is trusted, run the opposite hunt: what does the field do better, and where is this wrong. *Why it won:* a practice that is never attacked stops being questioned. The falsifier run is what turns "this works" into "this works, and here is the evidence it isn't beaten by the standard path."
+**9. The falsifier.** Before a claim about the system is trusted, run the opposite hunt: what does the field do better, and where is this wrong. *Why it won:* a practice that is never attacked stops being questioned. The falsifier run is what turns "this works" into "this works, and here is what the opposite hunt found" — including the parts where the standard path does it better.
 
 **10. The pair.** Two pattern-engines, each the other's second reading — the human's catches what the agent's misses, and the other way around. *Why it won:* a miss is information, never a verdict; the system is the pair, never the tool alone.
 

@@ -1,11 +1,11 @@
 # The card
 
-**Claim** — `files/project/count.mjs` gains `--top N`, and `files/project/test.mjs` gains the assertions that make that a receipt: the counts, the top three, and the order of the tie. `files/project/sample.txt` is unchanged.
+**Claim** — `files/project/count.mjs` gains `--top N`, and `files/project/test.mjs` gains the assertions that make it one: the top three and the order of the tie, beside the counts comparison that was already there. `files/project/sample.txt` is unchanged.
 
 ## The diff
 
 - `count.mjs` — the counts line is untouched. A `--top` branch ranks the words, breaks ties by the word itself, and prints one `count<TAB>word` row per line.
-- `test.mjs` — two assertions that checked shape are replaced by three that compare strings: the counts, the top three, the tie's order.
+- `test.mjs` — the assertion that counted the pieces of the output is replaced by two that compare strings: the top three and the tie's order. The counts assertion was already a string comparison and is untouched.
 - `sample.txt` — unchanged. It already holds a four-way tie at two occurrences, which is what makes the order visible at all.
 
 ## Read first
