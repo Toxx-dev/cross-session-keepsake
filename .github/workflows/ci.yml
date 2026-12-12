@@ -7,9 +7,9 @@ on:
 
 jobs:
   self-test:
-    # Both platforms, because one mutation is the filesystem's own: a case mismatch is only
-    # visible where paths ignore case, so the bench names it not-applicable on Linux and catches
-    # it on Windows. One leg alone would publish a number it cannot prove.
+    # Both platforms, because the first screen is compared to a live run and the demo prints the
+    # platform's own separators — Linux is the leg that proves the comparison normalises them. The
+    # tools' mutation bench and their demo left with the tools; each repo runs its own on both.
     strategy:
       fail-fast: false
       matrix:
@@ -22,4 +22,3 @@ jobs:
           node-version: 20
       - run: node check.mjs
       - run: node first-screen.mjs
-      - run: node bench/mutate.mjs
