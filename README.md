@@ -41,7 +41,7 @@ It prints:
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
   ok  the version: the README says 0.1.0, package.json says 0.1.0
-  ok  the links: 43 local link(s) across 25 page(s), 0 broken
+  ok  the links: 44 local link(s) across 25 page(s), 0 broken
   ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
   ok  07-failures.md: says "Eleven shapes" and lists 11
@@ -98,7 +98,7 @@ Both read the same session format — one JSON object per line, `{"seq": 2, "rol
 
 The third runs here, in this tree, because it reads files and asks nothing of the network:
 
-- **[record-doctor.mjs](record-doctor.mjs)** — the pages check the catalog promised, in four readings: the state page is the pickup and nothing else, it is as new as the log's own newest entry, every open item carries a gate and a filed date, and every name you have declared struck carries a verdict. `node record-doctor.mjs --root <a record>` reads one against a `record-doctor.config.json` you copy from the example; `--json` gives the readings as data; `--self-test` proves each reading fires on its own planted fault. `examples/record-doctor/` holds two records — one clean, one with exactly one fault per reading — so a reader can watch it fail before trusting it to pass.
+- **[record-doctor.mjs](record-doctor.mjs)** — the pages check the catalog promised, in four readings: the state page is the pickup and nothing else, it is as new as the log's own newest entry, every open item carries a gate and a filed date, and every name you have declared struck carries a verdict. `node record-doctor.mjs --root <a record>` reads one against a `record-doctor.config.json` you copy from the example; `--json` gives the readings as data; `--self-test` proves each reading fires on its own planted fault. `examples/record-doctor/` holds two records — one clean, one with exactly one fault per reading — so a reader can watch it fail before trusting it to pass. The example config ships with an empty `retired` list because a new project has struck nothing yet; the demo's config shows the shape of an entry when you have.
 
 [The catalog](11-the-checks.md) names all seven checks, what each catches, and how to run the one you need by hand tonight.
 

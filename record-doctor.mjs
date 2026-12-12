@@ -179,7 +179,14 @@ function readingState(cfg, stateText) {
     });
   }
 
+  // An empty Open is the goal state, not rot: "nothing owed" is written by writing nothing, and the
+  // owed reading says the same thing in the same run. Every other heading with nothing under it is
+  // a heading a reader has to guess at. (Found by the review on 2026-12-12: before this, the only
+  // passing Open was one carrying a gated, dated bullet — so the end state of the whole method was
+  // a record that failed its own check.)
+  const openTitle = (cfg.state.headings[cfg.state.headings.length - 2] ?? 'open').toLowerCase();
   for (const s of secs) {
+    if (s.title.toLowerCase() === openTitle) continue;
     if (!s.body.trim()) {
       findings.push({ code: 'state', text: `"${s.title}" is empty — a heading with nothing under it is a heading a reader has to guess at` });
     }
@@ -196,7 +203,10 @@ function readingState(cfg, stateText) {
     }
   }
 
-  const bytes = Buffer.byteLength(stateText, 'utf8');
+  // Measured on the normalised text, not the raw bytes: the ceiling is about how long the page
+  // reads, and a Windows copy of the same page is not half a kilobyte longer than the page. Charging
+  // a record for its line endings was the review's third finding, 2026-12-12.
+  const bytes = Buffer.byteLength(norm(stateText), 'utf8');
   if (bytes > cfg.state.ceiling) {
     findings.push({
       code: 'state',
@@ -605,6 +615,20 @@ function selfTest(here) {
     fs.writeFileSync(statePath, `\uFEFF${readText(statePath)}`, 'utf8');
     const r = runRecord(dir, cleanCfg);
     record('a byte-order mark stays clean', r.ok, `${r.findings.length} finding(s): ${[...new Set(r.findings.map((f) => f.code))].join(', ') || 'none'}`);
+  }
+
+  // 9 · the first run a reader makes: the guide's own templates, copied into a project with the
+  // example config, must read clean. A copy-me kit that fails its own check is the worst first
+  // impression the tool can make, and it is exactly what it did before the review of 2026-12-12:
+  // no date on the state page, no filed dates, a gate word the guide uses and the config did not.
+  {
+    const dir = tmpRoot();
+    fs.copyFileSync(path.join(here, 'templates', 'STATE.md'), path.join(dir, 'STATE.md'));
+    fs.copyFileSync(path.join(here, 'templates', 'LOG.md'), path.join(dir, 'LOG.md'));
+    fs.copyFileSync(path.join(here, 'record-doctor.config.example.json'), path.join(dir, 'record-doctor.config.json'));
+    const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'record-doctor.config.json'), 'utf8'));
+    const r = runRecord(dir, cfg);
+    record("the guide's own templates read clean", r.ok, `${r.findings.length} finding(s): ${[...new Set(r.findings.map((f) => f.code))].join(', ') || 'none'}`);
   }
 
   const failed = results.filter((r) => !r.pass);
