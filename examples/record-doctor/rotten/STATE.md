@@ -16,7 +16,7 @@ The queue drains oldest-first, and the parser reads the 2026-11 shapes without a
 
 ## Next
 
-  Next: add the 2026-12 shape to `parser/tests/`, then run the suite
+  Next: add the 2026-12 case to `runner.mjs`, then run the export
   For:  so a shape we already meet in the wild stops being a surprise at the export
 
 ## Notes

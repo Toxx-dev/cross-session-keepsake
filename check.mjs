@@ -517,7 +517,7 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
       const r = JSON.parse(rottenRun.out);
       cleanOk = cleanRun.code === 0 && c.ok === true && c.findings.length === 0;
       shapes = [...new Set(r.findings.map((f) => f.code))].sort().join(',');
-      rottenOk = rottenRun.code === 1 && r.ok === false && shapes === 'arcs,owed,retired,state';
+      rottenOk = rottenRun.code === 1 && r.ok === false && shapes === 'arcs,owed,retired,state' && r.findings.length === 4;
     } catch {
       // the two notes below carry the finding; a parse failure is neither pass
     }
@@ -525,8 +525,22 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
     note(
       rottenOk,
       rottenOk
-        ? 'the record doctor: the rotten demo fails on all four readings (arcs, owed, retired, state)'
+        ? 'the record doctor: the rotten demo fails on all four readings, exactly four findings'
         : `the record doctor: the rotten demo did not fail on four readings (exit ${rottenRun.code}, shapes: ${shapes || 'none'})`,
+    );
+    let versionOk = false;
+    let versionSaid = '';
+    try {
+      versionSaid = execFileSync(process.execPath, [doctor, '--version'], { encoding: 'utf8' }).trim();
+      versionOk = versionSaid === pkg.version;
+    } catch {
+      versionOk = false;
+    }
+    note(
+      versionOk,
+      versionOk
+        ? `the record doctor: its own version is ${versionSaid}, the manifest's`
+        : `the record doctor: its version says ${versionSaid || 'nothing'} and the manifest says ${pkg.version}`,
     );
   }
 }

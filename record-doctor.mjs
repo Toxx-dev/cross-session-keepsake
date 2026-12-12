@@ -134,12 +134,40 @@ function dateOf(textIn) {
   return inProse ? inProse[1] : null;
 }
 
-// `## ` sections only. A deeper heading belongs to the section it sits in; a page's shape is its
-// second-level outline, and that is what the first reading measures.
+// The latest date a page may carry and still be "today or close to it". Read from the clock at the
+// moment of the check, because a page dated in the future is only a fact against the day it is
+// read — and a date years ahead disarms the arcs reading permanently.
+function daysAhead(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// `## ` sections only, and never inside a fence: a record about writing a record quotes its own
+// format, and a quoted heading is an example, not the page's outline. (The chair's finding 7,
+// 2026-12-12: a fenced `## Notes` read as a fourth heading.)
 function sections(text) {
   const out = [];
   let cur = null;
+  let fence = null;
   for (const line of lines(text)) {
+    const f = line.match(/^\s*(```+|~~~+)/);
+    if (f) {
+      if (!fence) {
+        fence = f[1][0];
+        if (cur) cur.body.push(line);
+        continue;
+      }
+      if (f[1][0] === fence) {
+        fence = null;
+        if (cur) cur.body.push(line);
+        continue;
+      }
+    }
+    if (fence) {
+      if (cur) cur.body.push(line);
+      continue;
+    }
     const h = line.match(/^##\s+(.+?)\s*$/);
     if (h) {
       cur = { title: h[1], body: [] };
@@ -150,6 +178,10 @@ function sections(text) {
   }
   return out.map((s) => ({ title: s.title, body: s.body.join('\n') }));
 }
+
+// A path a stranger wrote in a config, made to work on the machine reading it: a Windows separator
+// in a POSIX config is a literal character, and the record would read as missing (finding 16).
+const resolveIn = (root, rel) => path.join(root, ...String(rel).split(/[\\/]+/).filter(Boolean));
 
 // ── reading 1 · state — the page is the pickup and nothing else ─────────────────────────────────
 function readingState(cfg, stateText) {
@@ -195,8 +227,13 @@ function readingState(cfg, stateText) {
   const nextTitle = want[want.length - 1];
   const next = secs.find((s) => s.title.toLowerCase() === nextTitle);
   if (next) {
-    if (!/^\s*Next\s*:\s*\S/m.test(next.body)) {
+    const nextLine = next.body.match(/^\s*Next\s*:\s*(.+)$/m);
+    if (!nextLine) {
       findings.push({ code: 'state', text: `${page}'s "${next.title}" carries no "Next:" line — the next action is the one thing this page exists to hand over` });
+    } else if (/^<.*>$/.test(nextLine[1].trim())) {
+      // The template's own placeholder is not a step: a reader who never replaced it is handed
+      // "add <the thing>" and has to do the page's one job themselves (finding 12).
+      findings.push({ code: 'state', text: `${page}'s "Next:" is still a placeholder — <one action, executable by a stranger> — and a step a reader has to fill in is the page not doing its job` });
     }
     if (!/^\s*For\s*:\s*\S/m.test(next.body)) {
       findings.push({ code: 'state', text: `${page}'s "Next:" carries no "For:" line — a step without its aim is the gap a later session fills with a plausible invention` });
@@ -279,6 +316,14 @@ function readingArcs(cfg, stateText, logText) {
       code: 'arcs',
       text: `${cfg.pages.state} is ${stateDate}, ${logPage}'s newest entry is ${newest} — a close wrote the log and left the page behind, and the next session boots on the older of the two`,
     });
+  } else if (stateDate > daysAhead(2)) {
+    // A page dated years ahead is not current, it is a typo that disarms the reading: every entry
+    // the log ever gains will be older than it, so arcs can never fire for that record again
+    // (finding 15). Two days of slack, because a close just after midnight is not a defect.
+    findings.push({
+      code: 'arcs',
+      text: `${cfg.pages.state} is dated ${stateDate}, which is in the future — a page ahead of today is a typo with consequences: every entry the log gains from here reads as older than it, so this reading can never fire again`,
+    });
   }
 
   return {
@@ -309,13 +354,32 @@ function readingOwed(cfg, stateText) {
     };
   }
 
+  // The item parser reads what a person writes: a bullet, an ordered marker, a deeper bullet that is
+  // detail about the item above, and a fence that quotes the shape without being an item. It used to
+  // be bullets-only and indent-blind, which turned a sub-bullet into an owed item with no gate and
+  // refused a numbered list whose gates and dates it could read perfectly well (finding 5).
   const items = [];
   let cur = null;
+  let baseIndent = null;
+  let fence = null;
   for (const line of lines(open.body)) {
-    const bullet = line.match(/^\s*[-*]\s+(.*)$/);
-    if (bullet) {
-      if (cur !== null) items.push(cur);
-      cur = bullet[1];
+    const f = line.match(/^\s*(```+|~~~+)/);
+    if (f) {
+      if (!fence) { fence = f[1][0]; continue; }
+      if (f[1][0] === fence) { fence = null; continue; }
+    }
+    if (fence) continue;
+
+    const marker = line.match(/^(\s*)([-*]|\d+[.)])\s+(.*)$/);
+    if (marker) {
+      const indent = marker[1].length;
+      if (baseIndent === null) baseIndent = indent;
+      if (cur !== null && indent > baseIndent) {
+        cur += ` ${marker[3]}`;
+      } else {
+        if (cur !== null) items.push(cur);
+        cur = marker[3];
+      }
     } else if (cur !== null && line.trim()) {
       cur += ` ${line.trim()}`;
     }
@@ -346,16 +410,17 @@ function readingOwed(cfg, stateText) {
   const undated = items.filter((it) => !/\b\d{4}-\d{2}-\d{2}\b/.test(it));
 
   const findings = [];
+  const carries = (n) => (n === 1 ? 'carries' : 'carry');
   if (ungated.length) {
     findings.push({
       code: 'owed',
-      text: `${ungated.length} of ${items.length} open items carry no gate — "${trim60(ungated[0])}" waits on nothing, so it pings every session and is never closed; the gate words are ${cfg.owed.gates.join(', ')}`,
+      text: `${ungated.length} of ${items.length} open items ${carries(ungated.length)} no gate — "${trim60(ungated[0])}" waits on nothing, so it pings every session and is never closed; the gate words are ${cfg.owed.gates.join(', ')}`,
     });
   }
   if (undated.length) {
     findings.push({
       code: 'owed',
-      text: `${undated.length} of ${items.length} open items carry no filed date — "${trim60(undated[0])}" cannot be aged, and an item that cannot be aged is read as current forever`,
+      text: `${undated.length} of ${items.length} open items ${carries(undated.length)} no filed date — "${trim60(undated[0])}" cannot be aged, and an item that cannot be aged is read as current forever`,
     });
   }
 
@@ -370,7 +435,38 @@ function readingOwed(cfg, stateText) {
 // The doctor never guesses what is retired. The config declares it, and the record is asked to be
 // consistent with its own declaration: either the record carries a verdict for the name, or the
 // name still reads as live — which is exactly how a retired thing piles up.
-const VERDICT_WORDS = ['parked', 'deleted', 'retired', 'struck', 'superseded', 'replac', 'archived out', 'no longer'];
+//
+// A VERDICT IS A LOCAL FACT, NOT A WORD ON THE PAGE (2026-12-12, the chair's finding 4). A bare
+// substring test read "old-runner.mjs was never retired and still runs the export" as a verdict,
+// because the page contains the word. So a verdict is now the word, within a short reach of the
+// name, with no negation between them — and the words that mean the opposite of a verdict ("still",
+// "no longer") are not verdict words at all.
+const VERDICT_RE = /\b(parked|deleted|retired|struck|superseded|replac(?:ed|es|ing|ement)|archived out)\b/gi;
+const NEGATION_RE = /\b(never|not|no|nor|without|still|isn't|wasn't|aren't|doesn't|didn't|hasn't|haven't)\b/i;
+const VERDICT_REACH = 60;
+
+function verdictNear(line, name) {
+  const lower = line.toLowerCase();
+  const nameLower = String(name).toLowerCase();
+  let from = 0;
+  while (from < lower.length) {
+    const nIdx = lower.indexOf(nameLower, from);
+    if (nIdx < 0) return false;
+    VERDICT_RE.lastIndex = 0;
+    let m;
+    while ((m = VERDICT_RE.exec(lower)) !== null) {
+      const vIdx = m.index;
+      const gap = vIdx >= nIdx + nameLower.length
+        ? lower.slice(nIdx + nameLower.length, vIdx)
+        : nIdx >= vIdx + m[0].length
+          ? lower.slice(vIdx + m[0].length, nIdx)
+          : '';
+      if (gap.length <= VERDICT_REACH && !NEGATION_RE.test(gap)) return true;
+    }
+    from = nIdx + 1;
+  }
+  return false;
+}
 
 function readingRetired(root, cfg, pages) {
   const findings = [];
@@ -395,10 +491,11 @@ function readingRetired(root, cfg, pages) {
       });
     }
 
-    const hits = pages.filter((p) => p.text.includes(name));
-    const hasVerdict = hits.some((p) =>
-      lines(p.text).some((line) => line.includes(name) && VERDICT_WORDS.some((w) => line.toLowerCase().includes(w))),
-    );
+    // Case-insensitive, because a record that writes Old-Runner.mjs names the same file on the
+    // platforms where it is the same file — and the finding reports the configured spelling.
+    const nameLower = String(name).toLowerCase();
+    const hits = pages.filter((p) => p.text.toLowerCase().includes(nameLower));
+    const hasVerdict = hits.some((p) => lines(p.text).some((line) => verdictNear(line, name)));
     if (hits.length === 0) {
       findings.push({
         code: 'retired',
@@ -407,18 +504,24 @@ function readingRetired(root, cfg, pages) {
     } else if (!hasVerdict) {
       findings.push({
         code: 'retired',
-        text: `"${name}" is declared struck and the record still presents it as live — no verdict anywhere near it, so a reader runs the thing that was retired`,
+        text: `"${name}" is declared struck and the record still presents it as live — no verdict standing next to it, so a reader runs the thing that was retired`,
       });
     } else {
       verdicts += 1;
     }
 
     if (r.successor) {
-      const successorPath = path.join(root, r.successor);
-      if (!fs.existsSync(successorPath)) {
+      const successorPath = resolveIn(root, r.successor);
+      let isFile = false;
+      try {
+        isFile = fs.statSync(successorPath).isFile();
+      } catch {
+        isFile = false;
+      }
+      if (!isFile) {
         findings.push({
           code: 'retired',
-          text: `"${name}" names "${r.successor}" as its successor and that path does not exist — a verdict pointing at nothing is a redirect a reader follows into a wall`,
+          text: `"${name}" names "${r.successor}" as its successor and there is no file there — a verdict pointing at nothing is a redirect a reader follows into a wall`,
         });
       }
     }
@@ -462,6 +565,9 @@ function checkConfig(cfg, file) {
   else {
     if (!cfg.pages?.state) bad.push('pages.state is missing');
     if (!cfg.pages?.log) bad.push('pages.log is missing');
+    if (Array.isArray(cfg.state?.headings) && cfg.state.headings.some((h) => typeof h !== 'string' || !h.trim())) bad.push('state.headings must be names, not values');
+    if (Array.isArray(cfg.owed?.gates) && cfg.owed.gates.some((g) => typeof g !== 'string' || !g.trim())) bad.push('owed.gates must be phrases, not values');
+    if (cfg.retired !== undefined && Array.isArray(cfg.retired) && cfg.retired.some((r) => !r || typeof r.name !== 'string')) bad.push('every retired entry needs a "name"');
     if (!Array.isArray(cfg.state?.headings) || cfg.state.headings.length < 3) bad.push('state.headings needs at least three (State, Open, Next)');
     if (typeof cfg.state?.ceiling !== 'number' || cfg.state.ceiling <= 0) bad.push('state.ceiling must be a positive number of bytes');
     if (!Array.isArray(cfg.owed?.gates) || cfg.owed.gates.length === 0) bad.push('owed.gates needs at least one phrase');
@@ -473,8 +579,8 @@ function checkConfig(cfg, file) {
 }
 
 function runRecord(root, cfg) {
-  const stateText = readText(path.join(root, cfg.pages.state));
-  const logText = readText(path.join(root, cfg.pages.log));
+  const stateText = readText(resolveIn(root, cfg.pages.state));
+  const logText = readText(resolveIn(root, cfg.pages.log));
   const pages = walkMarkdown(root);
 
   const readings = {
@@ -509,11 +615,17 @@ function report(result, root) {
 }
 
 // ── --self-test: every reading has to be able to fail, or it is decoration ─────────────────────
-// Eight cases. The clean record must stay silent, the rotten record must produce exactly its four
-// findings, each reading gets one planted fault of its own that must fire on that reading and no
-// other, and the last two are the other half: a record written on Windows — CRLF everywhere, a
-// byte-order mark on the state page — must stay clean, because a check that fires on a line ending
-// is a check a stranger switches off in the first week.
+// Fourteen cases, and each one exists for a defect a reviewer actually found.
+//   · the clean record stays silent, and the rotten one fires exactly four — one per reading, and
+//     the count is asserted, because "exactly one fault per reading" was printed by two checks and
+//     held by neither (finding 6)
+//   · each reading fires on a planted fault of its own, and only on that one
+//   · a Windows record — CRLF, a byte-order mark, a page near the ceiling — stays clean, because a
+//     check that cries wolf on a line ending is switched off in the first week (findings 3 and 15)
+//   · the guide's own templates read clean: the first run a reader makes (finding 1)
+//   · the four ways a live name used to read as a verdict — "never retired", "nothing replaced it",
+//     "no longer crashing", "still runs" — each fire (finding 4)
+//   · a record with nothing open is clean, and a list or a sub-bullet is still an item (findings 2, 5)
 function selfTest(here) {
   const demo = path.join(here, 'examples', 'record-doctor');
   const cleanRoot = path.join(demo, 'clean');
@@ -521,8 +633,15 @@ function selfTest(here) {
   const cleanCfg = JSON.parse(fs.readFileSync(path.join(cleanRoot, 'record-doctor.config.json'), 'utf8'));
 
   const results = [];
+  const created = [];
   const record = (name, pass, detail) => results.push({ name, pass, detail });
-  const tmpRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'record-doctor-'));
+  const tmpRoot = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'record-doctor-'));
+    created.push(dir);
+    return dir;
+  };
+  const codesOf = (r) => [...new Set(r.findings.map((f) => f.code))];
+  const summaryOf = (r) => `${r.findings.length} finding(s): ${codesOf(r).join(', ') || 'none'}`;
 
   const copyOfClean = () => {
     const dir = tmpRoot();
@@ -536,13 +655,13 @@ function selfTest(here) {
     record('clean record stays silent', r.ok && r.findings.length === 0, r.ok ? 'no findings' : r.findings.map((f) => f.text).join(' | '));
   }
 
-  // 2 · the rotten record produces exactly its four, one per reading
+  // 2 · the rotten record produces exactly its four, one per reading — and no fifth
   {
     const rottenCfg = JSON.parse(fs.readFileSync(path.join(rottenRoot, 'record-doctor.config.json'), 'utf8'));
     const r = runRecord(rottenRoot, rottenCfg);
     const codes = [...new Set(r.findings.map((f) => f.code))].sort();
-    const pass = !r.ok && codes.length === 4 && codes.join(',') === READING_NAMES.slice().sort().join(',');
-    record('rotten record fires all four readings', pass, `${r.findings.length} finding(s): ${codes.join(', ') || 'none'}`);
+    const pass = !r.ok && r.findings.length === 4 && codes.length === 4 && codes.join(',') === READING_NAMES.slice().sort().join(',');
+    record('rotten record fires all four readings, exactly', pass, summaryOf(r));
   }
 
   // 3 · a planted fourth heading fires the state reading, and nothing else
@@ -586,7 +705,7 @@ function selfTest(here) {
     const logPath = path.join(dir, cleanCfg.pages.log);
     const verdictLine = readText(logPath)
       .split('\n')
-      .find((l) => l.includes('old-runner.mjs') && VERDICT_WORDS.some((w) => l.toLowerCase().includes(w)));
+      .find((l) => l.toLowerCase().includes('old-runner.mjs') && verdictNear(l, 'old-runner.mjs'));
     if (!verdictLine) {
       record('planted: a struck name presented as live', false, 'the clean record carries no verdict line to un-write');
     } else {
@@ -629,6 +748,88 @@ function selfTest(here) {
     const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'record-doctor.config.json'), 'utf8'));
     const r = runRecord(dir, cfg);
     record("the guide's own templates read clean", r.ok, `${r.findings.length} finding(s): ${[...new Set(r.findings.map((f) => f.code))].join(', ') || 'none'}`);
+  }
+
+  // 10 · a record with nothing open is clean — the goal state of the whole method
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    const text = readText(statePath).replace(/## Open[\s\S]*?## Next/, '## Open\n\n## Next');
+    fs.writeFileSync(statePath, text, 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('nothing owed is a clean answer', r.ok, summaryOf(r));
+  }
+
+  // 11 · a page near the ceiling reads the same written either way — the CRLF fix has to hold
+  // where a mature page actually sits, not only on a short one
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    let text = readText(statePath).trimEnd();
+    const pad = '- the vendor list, and what each one owes us on the export';
+    while (Buffer.byteLength(norm(text), 'utf8') < 1950) text += `\n${pad}`;
+    fs.writeFileSync(statePath, `${text.replace(/\r?\n/g, '\r\n')}\n`, 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('a page near the ceiling stays fair across line endings', r.ok, summaryOf(r));
+  }
+
+  // 12 · the four ways a live name used to read as a verdict, each of which now fires
+  {
+    const lines = [
+      'old-runner.mjs was never retired and still runs the export.',
+      'old-runner.mjs still runs the export; nothing replaced it.',
+      'old-runner.mjs — the flag bug is fixed, and it is no longer crashing on the 2026-11 shape.',
+      'old-runner.mjs still runs the export for the Monday batch.',
+    ];
+    for (const line of lines) {
+      const dir = copyOfClean();
+      const logPath = path.join(dir, cleanCfg.pages.log);
+      const verdictLine = readText(logPath).split('\n').find((l) => l.toLowerCase().includes('old-runner.mjs') && verdictNear(l, 'old-runner.mjs'));
+      const text = verdictLine ? readText(logPath).replace(verdictLine, `  ${line}`) : `${readText(logPath)}\n  ${line}\n`;
+      fs.writeFileSync(logPath, text, 'utf8');
+      const r = runRecord(dir, cleanCfg);
+      const codes = codesOf(r);
+      record(`a live name fires: "${line.slice(0, 44)}..."`, codes.length === 1 && codes[0] === 'retired', summaryOf(r));
+    }
+  }
+
+  // 13 · a numbered list and a sub-bullet are what a person writes, and both are items
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    const text = readText(statePath).replace(
+      /## Open[\s\S]*?## Next/,
+      [
+        '## Open',
+        '',
+        '1. **the export format** — waiting on the vendor\'s reply · filed 2026-11-28',
+        '2. **the retry budget** — blocked by the missing metric · filed 2026-11-30',
+        '',
+        '## Next',
+      ].join('\n'),
+    );
+    fs.writeFileSync(statePath, text, 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('a numbered list is still a list of items', r.ok, summaryOf(r));
+  }
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    const text = readText(statePath).replace(
+      /(- \*\*the retry budget\*\*[^\n]*)\n/,
+      '$1\n  - the metric owner has not replied\n',
+    );
+    fs.writeFileSync(statePath, text, 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('a sub-bullet is detail, not an owed item', r.ok, summaryOf(r));
+  }
+
+  for (const dir of created) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // a temp directory left behind is not a failure of the tool's readings
+    }
   }
 
   const failed = results.filter((r) => !r.pass);

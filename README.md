@@ -79,7 +79,8 @@ check.mjs — 13 page(s) to read
   ok  the example's run: the pasted output is the command's own (3 line(s))
   ok  the catalog: 11/11 shape(s) carry a specimen
   ok  the record doctor: the clean demo reads clean
-  ok  the record doctor: the rotten demo fails on all four readings (arcs, owed, retired, state)
+  ok  the record doctor: the rotten demo fails on all four readings, exactly four findings
+  ok  the record doctor: its own version is 0.1.0, the manifest's
 PASS — the guide checks out against itself.
 ```
 
