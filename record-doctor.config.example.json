@@ -1,0 +1,14 @@
+{
+  "pages": {
+    "state": "STATE.md",
+    "log": "LOG.md"
+  },
+  "state": {
+    "headings": ["State", "Open", "Next"],
+    "ceiling": 2048
+  },
+  "owed": {
+    "gates": ["waiting on", "blocked on", "blocked by", "gated behind", "queued after"]
+  },
+  "retired": []
+}

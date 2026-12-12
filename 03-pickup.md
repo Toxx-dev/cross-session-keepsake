@@ -40,6 +40,14 @@ A step alone is not enough — a step can be real and wrong at once: a real move
 
 The aim is what makes the step checkable. Without it, a later session cannot tell a faithful step from a plausible invention — and the invention is the worse failure, because it is not a hallucination. It is real, and it is not ours.
 
+## The page is checked, not trusted
+
+The guide ships a reader for this page: `record-doctor.mjs`, the pages check in [the catalog](11-the-checks.md). It asks the state file for its shape — the three headings, a `Next:` with its `For:`, a date at the top, and for every line under Open, what it waits on and the day it was filed.
+
+Two of those are the ones a page loses quietly. **The date at the top** — `updated:` in the frontmatter — is compared to the newest entry in your log, so a close that writes the log and forgets the page is caught rather than discovered three sessions later. **The filed day** on each open line is what lets an item be aged; without it, an item waits forever and reads as current the whole time.
+
+And an empty Open section is a clean answer. *Nothing owed* is written by writing nothing, and the check reads it that way — an owed list that never empties is a sign the gates are not real.
+
 ## The failure this prevents
 
 The next session boots, finds a fuzzy hand-off, and fills the gap with a move the world genuinely has and the work has no use for — publishing a thing that was never to be published, releasing mid-draft, running the wrong migration. The step looked right. Nothing on the page said what it was for.

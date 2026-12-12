@@ -22,3 +22,8 @@ jobs:
           node-version: 20
       - run: node check.mjs
       - run: node first-screen.mjs
+      # THE SECOND WAY TO GET IT, EXERCISED. A `bin` that only works from a clone is a README line,
+      # not a road: this installs the package the way a stranger does and runs the command off PATH.
+      - run: npm install -g .
+      - run: record-doctor --version
+      - run: record-doctor --self-test

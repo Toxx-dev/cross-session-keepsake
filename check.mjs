@@ -22,6 +22,8 @@
 //      and every hunk's line counts add up
 //  15. the example's run: the pasted test output is executed, not trusted
 //  16. the catalog: every shape row carries the specimen the page promises
+//  17. the record doctor: the demo twins read the way the tool promises — clean stays silent, rotten
+//      fires on all four readings
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
@@ -33,6 +35,7 @@
 //   node check.mjs --version   the guide's version
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -485,6 +488,86 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   const rows = catalog ? [...catalog.text.matchAll(/^\*\*(\d+)\./gm)].length : 0;
   const specimens = catalog ? (catalog.text.match(/\*Specimen:\*/g) || []).length : 0;
   note(catalog !== undefined && rows > 0 && specimens === rows, `the catalog: ${specimens}/${rows} shape(s) carry a specimen`);
+}
+
+// ── 17 · the record doctor: the demo twins read the way the tool promises ───────────────────
+// A tool that ships with a demo and no check is a claim about a demo. This runs the doctor on
+// both twins, and the rotten one is the half that proves the clean one means anything: a reader
+// with no failing case has no way to tell a passing record from an unread one.
+{
+  const doctor = path.join(here, 'record-doctor.mjs');
+  const cleanRoot = path.join(here, 'examples', 'record-doctor', 'clean');
+  const rottenRoot = path.join(here, 'examples', 'record-doctor', 'rotten');
+  if (!fs.existsSync(doctor)) {
+    note(false, 'the record doctor: record-doctor.mjs is missing — the catalog names a check that is not here');
+  } else {
+    const doctorRun = (root) => {
+      try {
+        return { code: 0, out: execFileSync(process.execPath, [doctor, '--root', root, '--json'], { encoding: 'utf8' }) };
+      } catch (e) {
+        return { code: e.status ?? 1, out: String(e.stdout ?? '') };
+      }
+    };
+    const cleanRun = doctorRun(cleanRoot);
+    const rottenRun = doctorRun(rottenRoot);
+    let cleanOk = false;
+    let rottenOk = false;
+    let shapes = '';
+    try {
+      const c = JSON.parse(cleanRun.out);
+      const r = JSON.parse(rottenRun.out);
+      cleanOk = cleanRun.code === 0 && c.ok === true && c.findings.length === 0;
+      shapes = [...new Set(r.findings.map((f) => f.code))].sort().join(',');
+      rottenOk = rottenRun.code === 1 && r.ok === false && shapes === 'arcs,owed,retired,state' && r.findings.length === 4;
+    } catch {
+      // the two notes below carry the finding; a parse failure is neither pass
+    }
+    note(cleanOk, cleanOk ? 'the record doctor: the clean demo reads clean' : `the record doctor: the clean demo did not read clean (exit ${cleanRun.code})`);
+    note(
+      rottenOk,
+      rottenOk
+        ? 'the record doctor: the rotten demo fails on all four readings, exactly four findings'
+        : `the record doctor: the rotten demo did not fail on four readings (exit ${rottenRun.code}, shapes: ${shapes || 'none'})`,
+    );
+    let versionOk = false;
+    let versionSaid = '';
+    try {
+      versionSaid = execFileSync(process.execPath, [doctor, '--version'], { encoding: 'utf8' }).trim();
+      versionOk = versionSaid === pkg.version;
+    } catch {
+      versionOk = false;
+    }
+    note(
+      versionOk,
+      versionOk
+        ? `the record doctor: its own version is ${versionSaid}, the manifest's`
+        : `the record doctor: its version says ${versionSaid || 'nothing'} and the manifest says ${pkg.version}`,
+    );
+
+    // The command a stranger runs first, after installing: it has to write a config, and it has to
+    // refuse to overwrite one. Found in the pass on 2026-12-12 — in an empty project the first
+    // command exited 2 and pointed at an example that was not there.
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'record-doctor-init-'));
+    let initOk = false;
+    let initSaid = '';
+    try {
+      execFileSync(process.execPath, [doctor, '--root', scratch, '--init'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const wrote = fs.existsSync(path.join(scratch, 'record-doctor.config.json'));
+      let refused = false;
+      try {
+        execFileSync(process.execPath, [doctor, '--root', scratch, '--init'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      } catch (e) {
+        refused = (e.status ?? 0) === 2;
+      }
+      initOk = wrote && refused;
+      initSaid = wrote ? (refused ? 'wrote one and refused to replace it' : 'wrote one, then quietly replaced it') : 'wrote nothing';
+    } catch (e) {
+      initSaid = `exit ${e.status ?? 'unknown'}`;
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
+    note(initOk, `the record doctor: --init ${initSaid}`);
+  }
 }
 
 console.log(failed === 0 ? 'PASS — the guide checks out against itself.' : `${failed} failure(s) — the list above is the receipt.`);

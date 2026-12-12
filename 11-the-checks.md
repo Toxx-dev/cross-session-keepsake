@@ -1,6 +1,6 @@
 # 11 · The checks — the catalog
 
-The loop runs on checks. This page is the catalog: each check, what it catches, how to run it by hand today, and its automation status. The automations are released over time — the first two have shipped; the rest follow, and the order is named below.
+The loop runs on checks. This page is the catalog: each check, what it catches, how to run it by hand today, and its automation status. The automations are released over time — three have shipped now: two as tools in their own repos, one that runs here in the tree. The rest follow, or are pointed at something that already exists, and the order is named below.
 
 The rule that governs the whole catalog: **a check that takes one second gets run; a check that takes ten minutes gets trusted instead.** So every automation is small on purpose, and the by-hand column stays honest.
 
@@ -56,15 +56,16 @@ head -20 sessions/<the newest one>
 
 Ask it three questions: does it name the state, does it name what the checks said, does it name the next action? A "no" in any of the three is the finding. *Status:* later — cheap to automate once the session format is documented.
 
-**6. The pages check — the state page carries the pickup, and nothing else.**
-Catches a state page that grew a second life: stale blocks, closed threads still reading as current, the pickup buried under history. *By hand:* measure it, and cut what is settled.
+**6. The pages check — the state page, what it owes, and what it has struck.**
+Catches a state page that grew a second life: stale blocks, closed threads still reading as current, the pickup buried under history — and what a record carries silently: an owed line that waits on nothing, so it pings every session and is never closed, and a name that was retired while the page still sells it as live. *By hand:* measure the page, list what it owes, and grep for every name you have struck.
 
 ```bash
 wc -c STATE.md                      # the ceiling you set for yourself
 grep -n '^## ' STATE.md             # three headings, not nine
+grep -nE '^\s*[-*] ' STATE.md       # every open line, and what each one waits on
 ```
 
-*Status:* later.
+*Status:* **shipped** — [record-doctor.mjs](record-doctor.mjs) in this tree. Four readings — `state`, `arcs`, `owed`, `retired` — over a record whose pages a `record-doctor.config.json` names: the state page holds the three headings and a step with its aim under your ceiling; the state page is as new as the log's own newest entry, and the log reads newest-first; every open item carries a gate phrase and a filed date; every name you declare struck carries a verdict in the record, and a successor it names exists. `node record-doctor.mjs --root <a record>` reads one, `--json` gives the readings as data, and `--self-test` proves each reading fires on its own planted fault. `examples/record-doctor/` carries two records — one clean, one with exactly one fault per reading — and the guide's self-test runs both, because a demo that can only pass is a demo nobody can trust.
 
 **7. The map check — everything is named in the map.**
 Catches a file or tool that exists and is functionally invisible because no page names it — and, in the other direction, a map that names a path which has moved. *By hand:* ask the disk about every path the map names.
@@ -79,7 +80,7 @@ done
 
 ## The out-the-door order
 
-The first two automations are named above: **the receipts audit** and **the drift register**. Per-session claim audits do exist — [donediff](https://pypi.org/project/donediff/) and [verity-evidence](https://pypi.org/project/verity-evidence/), both November 2026, settle one session's claims against the objects they name — so the receipts audit's claim is narrower and its own: the series. The same kind failing across sessions is a kink, read from your own record rather than a benchmark, and a claim the config cannot settle is named as the config's gap instead of guessed around. The drift register is the duplicate signal over sessions, with its ceiling taken from your own curve. Together they turn the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
+The first three automations are named above: **the receipts audit**, **the drift register**, and **the record doctor** — the first two in their own repos, the third here in the tree, because it reads files and asks nothing of the network. Per-session claim audits do exist — [donediff](https://pypi.org/project/donediff/) and [verity-evidence](https://pypi.org/project/verity-evidence/), both November 2026, settle one session's claims against the objects they name — so the receipts audit's claim is narrower and its own: the series. The same kind failing across sessions is a kink, read from your own record rather than a benchmark, and a claim the config cannot settle is named as the config's gap instead of guessed around. The drift register is the duplicate signal over sessions, with its ceiling taken from your own curve. The record doctor is the pages side of the same idea — four readings over a record's own files, each one a claim about a page checked against another page. Together they turn the loop from a discipline into a reading. The rest follow as their public versions are built and tested — the catalog does not wait on them, and neither does a reader who wants to run the checks by hand tonight.
 
 ## For the agent — the catalog, run by hand
 
@@ -89,6 +90,7 @@ at the close, in this order:
   2. the claims — which can you attach a receipt to, and which are assertions?
   3. the repeat — name one sentence you have written twice this week
   4. the pages — is the state page still the pickup, and nothing else?
+  5. the record — run the doctor over it, and fix what it names
 ```
 
 Every check here is small enough to run in a minute, which is the only reason it gets run.
