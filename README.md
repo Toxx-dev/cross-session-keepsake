@@ -109,7 +109,15 @@ The third runs here, in this tree, because it reads files and asks nothing of th
 - **Clone and read** — the notes are plain markdown; they read in any editor, on any machine.
 - **Read it on GitHub** — every note renders as a page; the guide is eleven notes, this README and START.
 
-There is no package to install: this is a document, not a library. The things that run are the self-test, the two tools, and the example's little counter.
+- **Install the check, not the guide** — `record-doctor` installs as a command, so you can read your own project without cloning anything:
+
+```bash
+npm install -g github:Toxx-dev/cross-session-keepsake
+cd path/to/your/project
+record-doctor --root .          # or: --self-test, --help, --version
+```
+
+The guide is not a library and installs nothing else — the command is the pages check, and reading still means the notes. What runs here is the self-test, the first-screen check, the record doctor, the two tools in their own repos, and the example's little counter.
 
 ## What it does not do
 
