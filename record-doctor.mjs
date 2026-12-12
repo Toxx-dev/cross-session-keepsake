@@ -28,14 +28,19 @@
 //   node record-doctor.mjs --self-test     prove each reading can fail
 //   node record-doctor.mjs --help          this page
 //
-// exit 0 = clean · 1 = findings · 2 = usage, or a record it cannot read at all
+// exit 0 = clean · 1 = findings · 2 = usage error, or a config that cannot be used
 //
 // A reading that cannot read its page says so and fails. "I could not tell" is never printed as ok:
 // a rate of zero from nothing counted is how a check that stopped working stays green for a year.
+// A Windows record — CRLF, a byte-order mark — is not rot and never fires; the text is normalised
+// at the door, because a check that cries wolf on a line ending is switched off within a week.
+// And what it cannot do is named as plainly: it checks the *shape* of a pickup, not whether the
+// step in it is a good one, and it reads no git history, no code, and nothing off the network.
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const VERSION = '0.1.0';
 const READING_NAMES = ['state', 'arcs', 'owed', 'retired'];
@@ -50,12 +55,16 @@ const USAGE = `record-doctor.mjs — four readings over the pages of a record.
   node record-doctor.mjs --help          this page
   node record-doctor.mjs --version       this tool's version
 
-exit 0 = clean · 1 = findings · 2 = usage, or a record it cannot read
+exit 0 = clean · 1 = findings · 2 = usage error, or a config that cannot be used
 
   state    the state page is the pickup and nothing else
   arcs     the state page is as new as the log's own newest entry
   owed     every open item carries a gate, so someone can close it
   retired  every struck name carries a verdict, so nothing piles up
+
+What it does not do: it cannot tell a step from a topic — it checks that a pickup carries both a
+Next and a For, not that the step is a good one — and it reads no git history, no code, and
+nothing off the network. A page it cannot read is a finding, never a pass.
 
 The config names the pages, the ceiling, the gate words and the struck names — copy
 record-doctor.config.example.json to record-doctor.config.json and edit the paths.`;
@@ -103,7 +112,10 @@ const trim60 = (s) => {
 
 function readText(file) {
   try {
-    return fs.readFileSync(file, 'utf8');
+    // A record written on Windows may carry CRLF and a byte-order mark. Neither is rot, and a
+    // reading that fires on them is a reading a stranger switches off in the first week — which is
+    // how a check that works ends up trusted instead of run. Both are stripped at the door.
+    return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
   } catch {
     return null;
   }
@@ -111,8 +123,9 @@ function readText(file) {
 
 // The date a page says it was written, read from frontmatter first and from the prose second. A
 // page with no date is not "current" — it is unreadable, and the arcs reading says so.
-function dateOf(text) {
-  if (!text) return null;
+function dateOf(textIn) {
+  if (!textIn) return null;
+  const text = norm(textIn);
   const fm = text.match(/^---\n([\s\S]*?)\n---/);
   const zone = fm ? fm[1] : '';
   const inZone = zone.match(/^\s*(?:updated|date|last[- ]close)\s*:\s*(\d{4}-\d{2}-\d{2})/im);
@@ -300,6 +313,21 @@ function readingOwed(cfg, stateText) {
   if (cur !== null) items.push(cur);
 
   if (items.length === 0) {
+    // An empty Open section is honest — nothing owed. A section with words in it and no bullets is
+    // not: whatever is owed there is written as prose or a table, and a line without a bullet has
+    // no shape the gate can be read off. Reading that as "nothing owed" was this tool's first
+    // false ok, found by planting exactly it on 2026-12-12.
+    const body = open.body.trim();
+    if (body) {
+      return {
+        ok: false,
+        note: `"${open.title}" has words and no bullet items`,
+        findings: [{
+          code: 'owed',
+          text: `${cfg.pages.state}'s "${open.title}" carries ${body.split('\n').length} line(s) and no bullet items — an owed thing written as prose or a table has no shape a gate can be read off, so it reads as nothing owed and is never closed`,
+        }],
+      };
+    }
     return { ok: true, note: `${open.title} is empty — nothing owed, nothing to gate`, findings: [] };
   }
 
@@ -471,9 +499,11 @@ function report(result, root) {
 }
 
 // ── --self-test: every reading has to be able to fail, or it is decoration ─────────────────────
-// Six cases. The clean record must stay silent, the rotten record must produce exactly its four
-// findings, and each reading gets one planted fault of its own that must fire on that reading and
-// no other. A self-test that has only ever seen a passing record proves nothing about any of them.
+// Eight cases. The clean record must stay silent, the rotten record must produce exactly its four
+// findings, each reading gets one planted fault of its own that must fire on that reading and no
+// other, and the last two are the other half: a record written on Windows — CRLF everywhere, a
+// byte-order mark on the state page — must stay clean, because a check that fires on a line ending
+// is a check a stranger switches off in the first week.
 function selfTest(here) {
   const demo = path.join(here, 'examples', 'record-doctor');
   const cleanRoot = path.join(demo, 'clean');
@@ -557,6 +587,26 @@ function selfTest(here) {
     }
   }
 
+  // 7 · the same record written on Windows — CRLF on every page — stays clean
+  {
+    const dir = copyOfClean();
+    for (const rel of [cleanCfg.pages.state, cleanCfg.pages.log, 'FAILURES.md']) {
+      const p = path.join(dir, rel);
+      if (fs.existsSync(p)) fs.writeFileSync(p, readText(p).replace(/\r?\n/g, '\r\n'), 'utf8');
+    }
+    const r = runRecord(dir, cleanCfg);
+    record('windows line endings stay clean', r.ok, `${r.findings.length} finding(s): ${[...new Set(r.findings.map((f) => f.code))].join(', ') || 'none'}`);
+  }
+
+  // 8 · a byte-order mark on the state page stays clean
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    fs.writeFileSync(statePath, `\uFEFF${readText(statePath)}`, 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('a byte-order mark stays clean', r.ok, `${r.findings.length} finding(s): ${[...new Set(r.findings.map((f) => f.code))].join(', ') || 'none'}`);
+  }
+
   const failed = results.filter((r) => !r.pass);
   console.log(`record-doctor --self-test — ${results.length - failed.length} of ${results.length}`);
   console.log('');
@@ -571,7 +621,7 @@ function selfTest(here) {
 }
 
 // ── the run ─────────────────────────────────────────────────────────────────────────────────────
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 if (has('self-test')) selfTest(here);
 

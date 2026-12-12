@@ -1,8 +1,7 @@
 {
   "pages": {
     "state": "STATE.md",
-    "log": "LOG.md",
-    "failures": "FAILURES.md"
+    "log": "LOG.md"
   },
   "state": {
     "headings": ["State", "Open", "Next"],
