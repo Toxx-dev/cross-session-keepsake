@@ -21,4 +21,5 @@ jobs:
         with:
           node-version: 20
       - run: node check.mjs
+      - run: node first-screen.mjs
       - run: node bench/mutate.mjs

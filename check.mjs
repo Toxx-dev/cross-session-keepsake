@@ -23,6 +23,7 @@
 //  15. the example's run: the pasted test output is executed, not trusted
 //  16. the catalog: every shape row carries the specimen the page promises
 //  17. the tools: both self-tests run green, with their planted faults caught
+//  18. the tools' demo: the output the demo README prints is the commands' own
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
@@ -514,6 +515,41 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   note(
     missing.length === 0 && failedTools.length === 0,
     `the tools: ${totalChecks} checks across ${tools.length} self-test(s) — ${missing.length ? `missing ${missing.join(', ')}` : failedTools.length ? `failed on ${failedTools.join(', ')}` : 'planted faults caught in both'}`,
+  );
+}
+
+// ── 18 · the tools' demo: the output the demo README prints is the commands' own ─────────────
+// The second example is the one a reader pastes first, and nothing executed it until this check
+// existed — so the demo could drift from its own tools with every gate still green. Both pasted
+// blocks are re-run here, and the separators are normalised on both sides: the demo prints the
+// platform's own, and CI runs Linux and Windows.
+{
+  const demoReadme = path.join(here, 'examples', 'receipts-and-drift', 'README.md');
+  const demo = fs.existsSync(demoReadme) ? fs.readFileSync(demoReadme, 'utf8') : '';
+  const norm = (s) => s.replace(/\r\n/g, '\n').replace(/\\/g, '/').trimEnd();
+  const pasted = [...demo.matchAll(/```text\r?\n([\s\S]*?)```/g)].map((m) => norm(m[1]));
+  const cfg = 'examples/receipts-and-drift/keepsake.config.json';
+  const planted = 'examples/receipts-and-drift/sessions/2026-12-03-planted.jsonl';
+  const runs = [
+    ['receipts.mjs', ['--config', cfg, '--session', planted]],
+    ['drift.mjs', ['--config', cfg]],
+  ];
+  const disagreed = [];
+  runs.forEach(([tool, args], i) => {
+    let live = '';
+    try {
+      live = execFileSync(process.execPath, [path.join(here, tool), ...args], { cwd: here, encoding: 'utf8' });
+    } catch (e) {
+      live = String(e.stdout ?? '') + String(e.stderr ?? '');
+    }
+    if (pasted[i] === undefined || norm(live) !== pasted[i]) disagreed.push(tool);
+  });
+  const held = runs.length - disagreed.length;
+  note(
+    pasted.length === runs.length && disagreed.length === 0,
+    `the tools' demo: ${held}/${runs.length} pasted block(s) are the commands' own${
+      disagreed.length ? ` — ${disagreed.join(', ')} disagrees` : ''
+    }`,
   );
 }
 

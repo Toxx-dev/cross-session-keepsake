@@ -19,15 +19,15 @@ A note on the sources before the claims: vendor pages are vendor documentation, 
 - **Decisions carry reasons** — the entire definition of an ADR ([adr.github.io](https://adr.github.io)); Google's review standard: comments explain *why* ([eng-practices](https://google.github.io/eng-practices/review/reviewer/looking-for.html)).
 - **The step and the aim** — the field's own evidence: confabulation occurs *even when the correct answer is already present in the loaded context* ([ICML 2026 workshop, CHD](https://icml.cc/virtual/2026/77881)). A step without an aim invites the invention of one — an inference from that evidence, not a measurement of it.
 
-## What this system adds
+## Where we went looking, and what we built
 
-Five things this guide carries that we did not find in the surveyed field — stated plainly, with the nearest field equivalent named where one exists:
+Five things we took to the field first. None of them came back wrong — each came back an answer to a slightly different question, and the turn below is where we stopped trying to adopt one and wrote it instead. The nearest neighbour is named with each, because the diligence is the receipt:
 
-1. **The unbacked-claims counter as a drift reading.** A running tally of claims that could not be backed, read as a class rather than as instances — a compass, never a scold. The field measures memory with external benchmarks; the counter is an in-loop measure, and no shipped system was found that runs one.
-2. **The stranger test for the Next line.** "Knows what done looks like" is the field's phrase; the test operationalizes it — could someone new to the project fire on that sentence alone?
-3. **The present-tense, reason-carrying, single-instruction hand-off.** The hand-off files in the surveyed tools are written for a reader catching up; the discipline here is stricter — present tense, a reason, one instruction — and the field's own confabulation evidence supports it.
-4. **The silence rule.** Nothing merges on a silence — the human's word is the merge. Stricter than any shipped default we found, and the field's own guidance (*"a person approving… anything else you can't take back"*) points the same way.
-5. **The post-merge re-read, as a named beat.** The field re-reads state from disk after compaction; naming the re-run of checks and state after a merge is what makes it load-bearing in a merge-on-the-word workflow.
+1. **A number for how much of a session was checked.** The field measures memory with external benchmarks — *is this model good at remembering?* Our question was smaller and more frequent: how many of this session's claims could not be backed, and is that number rising? The **unbacked-claims counter** is that reading — a tally taken as a class, never as a scold.
+2. **A way to tell whether a hand-off can be fired.** "Know what done looks like" is the field's phrase and it is right; what it leaves to the reader is whether one particular sentence carries it. The **stranger test** is the check: could someone new to the project fire on that line alone?
+3. **A hand-off written for a reader arriving stale, not cold.** The hand-off files we read are written for someone catching up from nothing; a session waking into a project it already knows is a different reader, and the difference is what made present tense, one reason and one instruction worth insisting on. The field's own confabulation evidence — errors *even when the answer is already in context* — is why the step and the aim travel together.
+4. **A merge with only one door.** The field's own guidance asks who has the last word, and answers *a person, for anything you cannot take back*. Where we could not adopt it was that it lives as a setting rather than as the path. So the silence rule is the workflow rather than the advice: **nothing merges on silence.**
+5. **A named moment to re-read after landing.** The field re-reads state from disk after compaction; the merge is the other place a session's picture goes stale. Naming that re-read — the checks and the pickup retaken on the tree that then exists — is what makes it a beat instead of a good intention.
 
 ## The next layer — what the field adds
 
