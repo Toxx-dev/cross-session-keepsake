@@ -81,6 +81,7 @@ check.mjs — 13 page(s) to read
   ok  the record doctor: the clean demo reads clean
   ok  the record doctor: the rotten demo fails on all four readings, exactly four findings
   ok  the record doctor: its own version is 0.1.0, the manifest's
+  ok  the record doctor: --init wrote one and refused to replace it
 PASS — the guide checks out against itself.
 ```
 
@@ -114,7 +115,8 @@ The third runs here, in this tree, because it reads files and asks nothing of th
 ```bash
 npm install -g github:Toxx-dev/cross-session-keepsake
 cd path/to/your/project
-record-doctor --root .          # or: --self-test, --help, --version
+record-doctor --init            # writes record-doctor.config.json — name your pages in it
+record-doctor --root .          # then read them: exit 0 clean · 1 findings · 2 usage
 ```
 
 The guide is not a library and installs nothing else — the command is the pages check, and reading still means the notes. What runs here is the self-test, the first-screen check, the record doctor, the two tools in their own repos, and the example's little counter.

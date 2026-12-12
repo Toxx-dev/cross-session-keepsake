@@ -35,6 +35,7 @@
 //   node check.mjs --version   the guide's version
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -542,6 +543,30 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
         ? `the record doctor: its own version is ${versionSaid}, the manifest's`
         : `the record doctor: its version says ${versionSaid || 'nothing'} and the manifest says ${pkg.version}`,
     );
+
+    // The command a stranger runs first, after installing: it has to write a config, and it has to
+    // refuse to overwrite one. Found in the pass on 2026-12-12 — in an empty project the first
+    // command exited 2 and pointed at an example that was not there.
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'record-doctor-init-'));
+    let initOk = false;
+    let initSaid = '';
+    try {
+      execFileSync(process.execPath, [doctor, '--root', scratch, '--init'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const wrote = fs.existsSync(path.join(scratch, 'record-doctor.config.json'));
+      let refused = false;
+      try {
+        execFileSync(process.execPath, [doctor, '--root', scratch, '--init'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      } catch (e) {
+        refused = (e.status ?? 0) === 2;
+      }
+      initOk = wrote && refused;
+      initSaid = wrote ? (refused ? 'wrote one and refused to replace it' : 'wrote one, then quietly replaced it') : 'wrote nothing';
+    } catch (e) {
+      initSaid = `exit ${e.status ?? 'unknown'}`;
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
+    note(initOk, `the record doctor: --init ${initSaid}`);
   }
 }
 

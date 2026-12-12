@@ -24,6 +24,7 @@
 //   node record-doctor.mjs                 read ./ against ./record-doctor.config.json
 //   node record-doctor.mjs --root <dir>    read that record instead
 //   node record-doctor.mjs --config <file> use another config
+//   node record-doctor.mjs --init          write a config here from the packaged example
 //   node record-doctor.mjs --json          the readings as data
 //   node record-doctor.mjs --self-test     prove each reading can fail
 //   node record-doctor.mjs --help          this page
@@ -50,6 +51,7 @@ const USAGE = `record-doctor.mjs — four readings over the pages of a record.
   node record-doctor.mjs                 read ./ against ./record-doctor.config.json
   node record-doctor.mjs --root <dir>    read that record instead
   node record-doctor.mjs --config <file> use another config
+  node record-doctor.mjs --init          write a config here from the packaged example
   node record-doctor.mjs --json          the readings as data
   node record-doctor.mjs --self-test     prove each reading can fail
   node record-doctor.mjs --help          this page
@@ -66,8 +68,8 @@ What it does not do: it cannot tell a step from a topic — it checks that a pic
 Next and a For, not that the step is a good one — and it reads no git history, no code, and
 nothing off the network. A page it cannot read is a finding, never a pass.
 
-The config names the pages, the ceiling, the gate words and the struck names — copy
-record-doctor.config.example.json to record-doctor.config.json and edit the paths.`;
+The config names the pages, the ceiling, the gate words and the struck names. In a project with
+none:  record-doctor --init  writes one, and it is yours to edit.`;
 
 // ── arguments ────────────────────────────────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
@@ -85,7 +87,7 @@ if (has('version') || argv.includes('-v')) {
   console.log(VERSION);
   process.exit(0);
 }
-const known = ['root', 'config', 'json', 'self-test', 'help', 'version'];
+const known = ['root', 'config', 'json', 'self-test', 'init', 'help', 'version'];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '-h' || a === '-v') continue;
@@ -854,10 +856,31 @@ const root = path.resolve(arg('root') ?? '.');
 const configFile = path.resolve(arg('config') ?? path.join(root, 'record-doctor.config.json'));
 
 if (!fs.existsSync(root)) die2(`record-doctor: ${root} does not exist`);
+
+// ── --init: the command a reader runs first, and it has to work ─────────────────────────────────
+// Installed globally, there is no example config beside their project — so before this, the very
+// first command a stranger ran exited 2 and pointed at a file that was not there. Found in the pass
+// on 2026-12-12 by running the README's own block in an empty folder, which is the whole test.
+if (has('init')) {
+  const target = path.resolve(arg('config') ?? path.join(root, 'record-doctor.config.json'));
+  const source = path.join(here, 'record-doctor.config.example.json');
+  if (fs.existsSync(target)) {
+    die2(
+      `record-doctor: ${target} already exists — --init writes a new config only\n` +
+        '  a config silently replaced is a record whose pages now point somewhere else',
+    );
+  }
+  if (!fs.existsSync(source)) die2(`record-doctor: the packaged example is missing — ${source}`);
+  fs.copyFileSync(source, target);
+  console.log(`record-doctor — wrote ${target}`);
+  console.log('  name your pages, your ceiling and your gate words in it, then:  record-doctor --root <that folder>');
+  process.exit(0);
+}
+
 if (!fs.existsSync(configFile)) {
   die2(
     `record-doctor: no config at ${configFile}\n` +
-      '  copy record-doctor.config.example.json to record-doctor.config.json and edit the paths —\n' +
+      '  run `record-doctor --init` here to write one, then edit the pages it names —\n' +
       '  the four readings are about the pages you name, so there is nothing to read without them',
   );
 }
