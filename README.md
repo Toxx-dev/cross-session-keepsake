@@ -41,7 +41,7 @@ It prints:
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
   ok  the version: the README says 0.1.0, package.json says 0.1.0
-  ok  the links: 45 local link(s) across 25 page(s), 0 broken
+  ok  the links: 41 local link(s) across 25 page(s), 0 broken
   ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
   ok  07-failures.md: says "Eleven shapes" and lists 11
@@ -60,6 +60,8 @@ check.mjs — 13 page(s) to read
   ok  external https://doi.org/10.5281/zenodo.23632879 refuses the probe (403) — named, not counted
   ok  external https://github.com/Toxx-dev answers 200
   ok  external https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml/badge.svg answers 200
+  ok  external https://github.com/Toxx-dev/drift answers 200
+  ok  external https://github.com/Toxx-dev/receipts answers 200
   ok  external https://google.github.io/eng-practices/review/reviewer/looking-for.html answers 200
   ok  external https://icml.cc/virtual/2026/77881 answers 200
   ok  external https://pypi.org/project/donediff/ answers 200
@@ -76,40 +78,24 @@ check.mjs — 13 page(s) to read
   ok  the example's diff: 22 changed line(s), each read back against the file it names
   ok  the example's run: the pasted output is the command's own (3 line(s))
   ok  the catalog: 11/11 shape(s) carry a specimen
-  ok  the tools: 39 checks across 2 self-test(s) — planted faults caught in both
-  ok  the tools' demo: 2/2 pasted block(s) are the commands' own
 PASS — the guide checks out against itself.
 ```
 
-`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. The last check runs both tools' own self-tests, so the shipped tools are proven on this machine, not assumed. It needs Node 18+ and git — the tools settle hash claims with it, and their self-tests use it too. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
+`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
 
 The block above is checked as well. `node first-screen.mjs` runs the self-test and compares its output to that block line by line, comparing the external probes by URL alone so a host's weather is never a failure. It exists because the block had already drifted once by the time this was written — linking the badge added a probe and nothing noticed — and a first screen a reader is asked to trust should be checked like everything else here.
 
 ## The tools
 
-Two of the catalog's checks run: **the receipts audit** (`receipts.mjs`) and **the drift register** (`drift.mjs`). Both read the same session format — one JSON object per line, `{"seq": 2, "role": "assistant", "text": "…"}` — and the same config; `ctx` is optional, and the drift register reads the prompt size from it when it is there. A runnable demo lives in [the tools' demo](examples/receipts-and-drift/) — two sessions, a config, and the output you should see.
+Two of the catalog's checks run — and each lives in its own repo now, with its own config, its own demo, its own self-test and its own bench:
 
-```bash
-cp keepsake.config.example.json keepsake.config.json       # point it at your repos, your log and your sessions
+- **[receipts](https://github.com/Toxx-dev/receipts)** — the claims audit: which of a session's claims could not be backed, and whether that number is rising across sessions. A point-in-time claim (*"the tree is clean"*) is reported and never counted, because it reads the tree now. A failure is a reading, not a verdict on the work.
+- **[drift](https://github.com/Toxx-dev/drift)** — the repeat register: how much of a session repeats itself, where the repeating started, and the ceiling read off your own sessions. It keeps **reference** (old context resurfacing) apart from **re-issue** (the same instruction said twice), and refuses to call a session clean when nothing was counted.
 
-node receipts.mjs --series                                 # the claims: every session, and the trend
-node receipts.mjs --session sessions/2026-12-08.jsonl      # one session
+Both read the same session format — one JSON object per line, `{"seq": 2, "role": "assistant", "text": "…"}` — and both ship a runnable demo so the first command works on the first paste. The method behind the register is the paper's: *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)) — the stores stay private; the method doesn't.
 
-node drift.mjs                                             # the repeats: every session, and the curve
-node drift.mjs --session sessions/2026-12-08.jsonl         # one session, sentence by sentence
+[The catalog](11-the-checks.md) names all seven checks, what each catches, and how to run the one you need by hand tonight.
 
-node receipts.mjs --self-test && node drift.mjs --self-test   # planted faults, run for real
-```
-
-The config's keys are spelled out in [`keepsake.config.example.json`](keepsake.config.example.json): `sessions` (the folder of JSONL, with filename prefixes to leave off the curve), `drift` (the sentence floor and the rate), and the receipts audit's `repos`, `registers`, `notes` and `origin`.
-
-**The bench.** A self-test is only worth what it catches, so the repo ships the test of the tests: `node bench/mutate.mjs` injects one plausible bug at a time into a copy of each tool and fails if the tool's own self-test still passes. The mutations sit on the boundaries — a digit cap, a separator, the sentence floor, the gap window — and a mutation whose target has moved fails as stale rather than passing quietly. One boundary is the machine's rather than the code's: a case mismatch is only visible where paths ignore case, so the bench names that mutation *not applicable* on a case-sensitive filesystem instead of counting a capture it cannot see — and CI runs Linux and Windows, so it is caught where it can be shown.
-
-**The receipts audit** settles the claims that name an object — a hash, a count, a log entry — and keeps one refusal: a point-in-time claim ("the tree is clean") is reported and never counted, because this reads the tree now. A claim about an object no configured repo holds fails, and its line says why — a hash in a repo the config forgot reads exactly like a false claim, so the tool names the ambiguity instead of guessing which it is. A failure is a reading, not a verdict on the work.
-
-**The drift register** measures repetition: a sentence of 40+ characters seen before is a duplicate, and the rate is the share of speech units that repeated. It keeps two shapes apart — a repeat far apart is **reference** (old context resurfacing), a repeat close together is **re-issue** (the same instruction said twice, which is process, not drift) — and reads the ceiling and the onset off your own sessions. A session whose speech never clears the floor reads **unmeasured**, not clean: its rate is 0 because nothing was counted, which is not the same as nothing repeating. The per-session detail names which sentences repeated, whose they were, and what shape they are. The method is the paper's: *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)) — the stores stay private; the method doesn't.
-
-Exit `0` is a reading, flat or not; `2` is a usage or config error; a self-test exits `1` when its planted faults stop being caught. Per-session claim audits exist ([donediff](https://pypi.org/project/donediff/), [verity-evidence](https://pypi.org/project/verity-evidence/)); what the receipts audit adds is the series — the same kind failing across sessions is a kink worth asking about.
 
 ## Getting it
 
