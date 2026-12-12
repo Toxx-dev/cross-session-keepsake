@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml/badge.svg)](https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml)
 
-**The handbook for running an AI agent across sessions — the loop that makes memory work in every session we run.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, an example session you can read start to finish, a self-test that checks the guide against itself, and the first two of its checks shipped as runnable tools — the receipts audit and the drift register. From [Breath Mark](https://breathmark.team).
+**The handbook for running an AI agent across sessions — the loop that makes memory work in every session we run.** Not a framework, not a product. Eleven notes, a ten-minute start, four templates, an example session you can read start to finish, a self-test that checks the guide against itself, and the first two of its checks shipped as runnable tools — the receipts audit and the drift register, with the record doctor running here in the tree. From [Breath Mark](https://breathmark.team).
 
 This is how to run a cross-session system one particular way: the rituals, the file structure they land on, the failures that shaped both, the wins that survived, the approach behind all of it — and where each piece came from, with the receipts. Written for humans and agents, page by page, each page a single sitting.
 
@@ -23,7 +23,7 @@ The rest of the system:
 - **[Wins](08-wins.md)** — the other side of the same ledger: what worked, and why. Every win is a failure that was caught once, named, and made impossible to repeat silently.
 - **[The approach](09-the-approach.md)** — the disposition behind the mechanics: nothing aversive, ever; research before build; falsify before trust; every step, and why.
 - **[The field](10-the-field.md)** — where this loop sits: the field's own recommendations it follows, the sharpenings and their evidence, where we went looking and what we built when the answer was about a different question, and the next layer the field adds.
-- **[The checks](11-the-checks.md)** — the catalog: seven checks named, what each catches, how to run it by hand tonight, and the two that automate first.
+- **[The checks](11-the-checks.md)** — the catalog: seven checks named, what each catches, how to run it by hand tonight, and the three that now run.
 
 The loop: boot reads what the close wrote; the close leaves the PR the seam reviews; the seam lands on the human's word; the pickup names the next move. One page of state, read first and written last.
 
@@ -41,7 +41,7 @@ It prints:
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
   ok  the version: the README says 0.1.0, package.json says 0.1.0
-  ok  the links: 41 local link(s) across 25 page(s), 0 broken
+  ok  the links: 43 local link(s) across 25 page(s), 0 broken
   ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
   ok  07-failures.md: says "Eleven shapes" and lists 11
@@ -78,10 +78,12 @@ check.mjs — 13 page(s) to read
   ok  the example's diff: 22 changed line(s), each read back against the file it names
   ok  the example's run: the pasted output is the command's own (3 line(s))
   ok  the catalog: 11/11 shape(s) carry a specimen
+  ok  the record doctor: the clean demo reads clean
+  ok  the record doctor: the rotten demo fails on all four readings (arcs, owed, retired, state)
 PASS — the guide checks out against itself.
 ```
 
-`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, and every line of the change's diff reads back against the file it changes. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
+`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, every line of the change's diff reads back against the file it changes, and the record doctor is run on both of its demo records — the clean one that must stay silent, and the rotten one that must fail on all four of its readings. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
 
 The block above is checked as well. `node first-screen.mjs` runs the self-test and compares its output to that block line by line, comparing the external probes by URL alone so a host's weather is never a failure. It exists because the block had already drifted once by the time this was written — linking the badge added a probe and nothing noticed — and a first screen a reader is asked to trust should be checked like everything else here.
 
@@ -93,6 +95,10 @@ Two of the catalog's checks run — and each lives in its own repo now, with its
 - **[drift](https://github.com/Toxx-dev/drift)** — the repeat register: how much of a session repeats itself, where the repeating started, and the ceiling read off your own sessions. It keeps **reference** (old context resurfacing) apart from **re-issue** (the same instruction said twice), and refuses to call a session clean when nothing was counted.
 
 Both read the same session format — one JSON object per line, `{"seq": 2, "role": "assistant", "text": "…"}` — and both ship a runnable demo so the first command works on the first paste. The method behind the register is the paper's: *Nothing Stayed Fog* ([10.5281/zenodo.23632879](https://doi.org/10.5281/zenodo.23632879)) — the stores stay private; the method doesn't.
+
+The third runs here, in this tree, because it reads files and asks nothing of the network:
+
+- **[record-doctor.mjs](record-doctor.mjs)** — the pages check the catalog promised, in four readings: the state page is the pickup and nothing else, it is as new as the log's own newest entry, every open item carries a gate and a filed date, and every name you have declared struck carries a verdict. `node record-doctor.mjs --root <a record>` reads one against a `record-doctor.config.json` you copy from the example; `--json` gives the readings as data; `--self-test` proves each reading fires on its own planted fault. `examples/record-doctor/` holds two records — one clean, one with exactly one fault per reading — so a reader can watch it fail before trusting it to pass.
 
 [The catalog](11-the-checks.md) names all seven checks, what each catches, and how to run the one you need by hand tonight.
 

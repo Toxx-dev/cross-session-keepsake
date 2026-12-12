@@ -1,0 +1,22 @@
+{
+  "pages": {
+    "state": "STATE.md",
+    "log": "LOG.md",
+    "failures": "FAILURES.md"
+  },
+  "state": {
+    "headings": ["State", "Open", "Next"],
+    "ceiling": 2048
+  },
+  "owed": {
+    "gates": ["waiting on", "blocked by", "behind", "queued after", "gated by"]
+  },
+  "retired": [
+    {
+      "name": "old-runner.mjs",
+      "disposition": "parked",
+      "since": "2026-11-20",
+      "successor": "runner.mjs"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+the run that printed five lines for four, 2026-11-18:
+
+  export queue.txt
+  line 1  -> sent
+  line 2  -> sent
+  line 3  -> sent
+  line 4  -> sent
+  line 4  -> sent   <- the retry re-read from the top
