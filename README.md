@@ -27,6 +27,18 @@ The rest of the system:
 
 The loop: boot reads what the close wrote; the close leaves the PR the seam reviews; the seam lands on the human's word; the pickup names the next move. One page of state, read first and written last.
 
+## The words
+
+- **boot** — the read before acting: sync, the state page whole, the check.
+- **close** — the write after the work: state, dated log entry, failure row, the hand-off.
+- **pickup** — the `Next:` line and its `For:` — a step a stranger could fire.
+- **receipt** — the smallest object that could prove the claim false: the output, the hash, the file.
+- **the seam** — the close leaves the work as a PR; the next session reads the card.
+- **card** — the PR flattened: the claim, the diff, the one file to read first, the question.
+- **the word** — the human's go-ahead, never the checks passing. Nothing merges on silence.
+- **arcs · owed · retired** — the record doctor's readings: is the state page as new as the log, does every open item carry a gate and a filed date, does every struck name carry a verdict.
+- **the two chairs** — the session that wrote the work brings the disk, the human brings the want; the card is read by both.
+
 ## The first screen
 
 ```
@@ -62,6 +74,7 @@ check.mjs — 13 page(s) to read
   ok  external https://github.com/Toxx-dev/cross-session-keepsake/actions/workflows/ci.yml/badge.svg answers 200
   ok  external https://github.com/Toxx-dev/drift answers 200
   ok  external https://github.com/Toxx-dev/receipts answers 200
+  ok  external https://github.com/entertheyaand answers 200
   ok  external https://google.github.io/eng-practices/review/reviewer/looking-for.html answers 200
   ok  external https://icml.cc/virtual/2026/77881 answers 200
   ok  external https://pypi.org/project/donediff/ answers 200
@@ -80,12 +93,13 @@ check.mjs — 13 page(s) to read
   ok  the catalog: 11/11 shape(s) carry a specimen
   ok  the record doctor: the clean demo reads clean
   ok  the record doctor: the rotten demo fails on all four readings, exactly four findings
+  ok  the record doctor: the worked example reads clean
   ok  the record doctor: its own version is 0.1.0, the manifest's
   ok  the record doctor: --init wrote one and refused to replace it
 PASS — the guide checks out against itself.
 ```
 
-`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, every line of the change's diff reads back against the file it changes, and the record doctor is run on both of its demo records — the clean one that must stay silent, and the rotten one that must fail on all four of its readings. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
+`check.mjs` is the guide's self-test, and every line above is a check that can fail — or a refusal printed as a refusal, which is Letta's 403 above: the note count this README states is the count on disk, the version it states is the one in `package.json`, every local link resolves, every page that names its own list has that many items in it, each note's title number matches its filename, every note carries its "For the agent" half, the copy-me templates still carry their shape, and every cited source answers — or is named with its URL when it does not, as Letta's does above. The example session is checked the same way, against the disk rather than against itself: every file under `examples/one-session/files/` is named in its annotation and quotes every one of its lines in order, both pickups name a file that exists, the card's claim names files that are there and asks a real question, the failure row carries its four fields, every line of the change's diff reads back against the file it changes, and the record doctor is run on both of its demo records — the clean one that must stay silent, the rotten one that must fail on all four of its readings — and on the worked example, which must read clean. It needs Node 18+ and nothing else. `--help` prints its own page; `--version` prints the guide's version. Exit codes: `0` pass · `1` a check failed · `2` usage error.
 
 The block above is checked as well. `node first-screen.mjs` runs the self-test and compares its output to that block line by line, comparing the external probes by URL alone so a host's weather is never a failure. It exists because the block had already drifted once by the time this was written — linking the badge added a probe and nothing noticed — and a first screen a reader is asked to trust should be checked like everything else here.
 
@@ -137,19 +151,21 @@ The guide is written in English; the summary travels. Each block below says the 
 
 ### 中文
 
-《Cross-Session Context Keepsake》是一份关于跨会话运行 AI 智能体的实践手册：启动、收尾、接力、校验、接缝——五个节拍构成一个循环，其下是文件结构、失败账本、战绩账本、工作方法、同类对照与校验清单六章。不是框架，不是产品。每篇笔记都分为两部分：给人读的平实说明，和给智能体执行的确切仪式。随附自检（`node check.mjs`），用于核验笔记中的链接，以及 README 中的声明是否与文件相符。其中两项校验以工具形式运行：`receipts.mjs`（凭据审计）与 `drift.mjs`（漂移登记簿）。
+《Cross-Session Context Keepsake》是一份关于跨会话运行 AI 智能体的实践手册：启动、收尾、接力、校验、接缝——五个节拍构成一个循环，其下是文件结构、失败账本、战绩账本、工作方法、同类对照与校验清单六章。不是框架，不是产品。全册十一篇笔记，一份十分钟的起点，四个模板，一个可以从头读到尾的示例会话，以及一个检查手册自身是否自洽的自检脚本（`node check.mjs`）。每篇笔记分两部分：给人读的平实说明，和给智能体执行的确切仪式。其中两项校验已作为独立工具各自成库：`receipts`（凭据审计）与 `drift`（漂移登记簿）；第三项「记录医生」就在本仓库里运行（`node record-doctor.mjs`）。
 
 ### 日本語
 
-「Cross-Session Context Keepsake」は、セッションをまたいでAIエージェントを運用するための実践ハンドブック。ブート・クローズ・ピックアップ・チェック・シームの5つの拍が一つのループをなし、その下にファイル構造・失敗の台帳・成功の台帳・アプローチ・同分野との比較・チェックのカタログの6章が続く。フレームワークでも製品でもない。各ノートは二つの部分に分かれて書かれている——人間のための平易な説明と、エージェントがそのまま実行できる儀式。セルフテスト（`node check.mjs`）が同梱され、ノートのリンクとREADMEの主張を実際のファイルと突き合わせて検証する。そのうち二つのチェックはツールとして動作する——`receipts.mjs`（証跡監査）と `drift.mjs`（ドリフト登録簿）。
+「Cross-Session Context Keepsake」は、セッションをまたいでAIエージェントを運用するための実践ハンドブック。ブート・クローズ・ピックアップ・チェック・シームの5つの拍が一つのループをなし、その下にファイル構造・失敗の台帳・成功の台帳・アプローチ・同分野との比較・チェックのカタログの6章が続く。フレームワークでも製品でもない。全11篇のノート、10分で読める入門、4つのテンプレート、最初から最後まで読める1つの例示セッション、そしてガイド自身を検査するセルフテスト（`node check.mjs`）を備える。各ノートは二つの部分に分かれる——人間のための平易な説明と、エージェントがそのまま実行できる儀礼。このうち二つのチェックは独立したツールとしてそれぞれのリポジトリで動く——`receipts`（証跡監査）と `drift`（ドリフト登録簿）。三つ目はこのツリーの中にあり、`node record-doctor.mjs` で記録のページを読む記録医（record doctor）だ。
 
 ### 한국어
 
-《Cross-Session Context Keepsake》는 세션을 넘나들며 AI 에이전트를 운영하기 위한 실용 핸드북입니다. 부트 · 클로즈 · 픽업 · 체크 · 솔기 — 다섯 박자가 하나의 루프를 이루고, 그 아래에 파일 구조 · 실패 원장 · 성과 원장 · 접근법 · 같은 분야와의 비교 · 체크 카탈로그 여섯 장이 이어집니다. 프레임워크도 제품도 아닙니다. 각 노트는 두 부분으로 쓰여 있습니다 — 사람을 위한 평이한 설명과, 에이전트가 그대로 실행할 수 있는 의례. 자체 테스트(`node check.mjs`)가 함께 제공되어 노트의 링크와 README의 주장을 실제 파일과 대조해 검증합니다. 그중 두 체크는 도구로 실행됩니다 — `receipts.mjs`(증빙 감사)와 `drift.mjs`(드리프트 등록부).
+《Cross-Session Context Keepsake》는 세션을 넘나들며 AI 에이전트를 운영하기 위한 실용 핸드북입니다. 부트 · 클로즈 · 픽업 · 체크 · 솔기 — 다섯 박자가 하나의 루프를 이루고, 그 아래에 파일 구조 · 실패 원장 · 성과 원장 · 접근법 · 같은 분야와의 비교 · 체크 카탈로그 여섯 장이 이어집니다. 프레임워크도 제품도 아닙니다. 노트 열한 편, 10분짜리 시작 안내, 템플릿 네 개, 처음부터 끝까지 읽을 수 있는 예시 세션 하나, 그리고 가이드 자체를 검사하는 자가 테스트(`node check.mjs`)를 갖췄습니다. 각 노트는 두 부분으로 나뉩니다 — 사람을 위한 평이한 설명과, 에이전트가 그대로 실행할 수 있는 의례. 이 가운데 두 가지 검사는 각자의 저장소에서 도구로 돌아갑니다 — `receipts`(증빙 감사)와 `drift`(드리프트 등록부). 세 번째는 이 트리 안에서 실행되는 기록 의사(record doctor)로, `node record-doctor.mjs`로 기록의 페이지를 읽습니다.
 
 ## Credits
 
 Written and maintained by [Toxx](https://github.com/Toxx-dev), from [Breath Mark](https://breathmark.team). The guide is the method; the instance it comes from stays private on purpose.
+
+**Review by [Carrious](https://github.com/entertheyaand)** — written up by Keel (Claude) at their request, 2026-12-21, against `0.1.0` at `1b0474d`. It found the worked example failing its own record doctor, three disagreements in the starter kit, the three summaries naming tools that had left, "the green" reading as the checks passing, the offline and CI faults, and three quiet misses in the doctor. The fixes in `0.1.1` follow it.
 
 ## License
 

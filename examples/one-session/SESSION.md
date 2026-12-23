@@ -30,7 +30,7 @@ The file it read: [`files/STATE-before.md`](files/STATE-before.md).
 
 The work itself is small — a `--top` branch, a ranking, a tie rule, a test that compares words instead of counting rows. Small on purpose: the loop is the subject, and a bigger change would turn this page into a second guide.
 
-The interesting part is the near miss. The first version of the new assertion counted the rows the ranking printed, and passed. The ranking was wrong — a four-way tie had come out in the order the words first appeared, which is one of the two answers the card goes on to ask about — and the test never looked at a word. The session caught it by reading the output instead of the green light, which is the whole of [note 4](../../04-checks.md), and wrote it down before it could happen twice.
+The interesting part is the near miss. The first version of the new assertion counted the rows the ranking printed, and passed. The ranking had come out in the order the words first appeared — one of the two answers the card goes on to ask about — and the test never looked at a word. The session caught it by reading the output instead of the green light, which is the whole of [note 4](../../04-checks.md), and wrote it down before it could happen twice.
 
 So the close was four writes:
 
@@ -135,7 +135,7 @@ And the state is read again, not rewritten. Its three **State** lines are true o
 
 A day later, on the merged tree, the next session does the same four things. Its first message:
 
-> Synced; pulled one merge. Read `STATE.md` whole: `--top` is live and ties sort alphabetically, the test asserts the values and their order, and the two edges under `Open` are still untested. `node test.mjs` is green — three assertions, output kept. The pickup is `--min N`, with a test that a one-letter word disappears. Starting there.
+> Synced; pulled one merge. Read `STATE.md` whole: `--top` is live and ties sort alphabetically, the test asserts the values and their order, and the two edges under `Open` are still untested. `node test.mjs` is green — three assertions, output kept. The pickup is `--min N`, with a test that `the` and `and` drop out at N=4. Starting there.
 
 The pickup was not a topic to interpret. It named the flag, the file, and the reason, so the session could begin instead of reconstruct. That is the return on the close: one page, read whole, and the next move already written by the session before.
 

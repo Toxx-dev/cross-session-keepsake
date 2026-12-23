@@ -16,7 +16,7 @@ The session that wrote the work brings the disk. The human brings the want. A di
 
 So the card is read by both, and the review is a check on the hand-off's clarity before it is a check on the code: a step that was invented to fill a gap the pickup left surfaces here, while it is still cheap to name. A ritual this small has caught drift that no check I wrote would have — and again and again, the shape is the same: the card said one thing, and the disk said another.
 
-## The green, and what happens after
+## The word, and what happens after
 
 - The human reads the card and gives the word.
 - A defect found in the read gets fixed **on the branch**, not after the fact.
@@ -35,5 +35,5 @@ seam:
   2. name what it touches, file by file
   3. hand the card to the human — the word is theirs, silence is not a word
   4. fix defects on the branch, before the merge
-  5. merge on the green, then re-read the checks and the state
+  5. merge on the human's word, then re-read the checks and the state
 ```

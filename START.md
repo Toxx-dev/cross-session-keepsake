@@ -9,11 +9,18 @@ This is the smallest version of the loop that works: about ten minutes, nothing 
 Create one file at the root of your project: `STATE.md`. Three headings, nothing else. Copy it from [`templates/STATE.md`](templates/STATE.md) if you would rather not type.
 
 ```markdown
+---
+updated: 2026-12-12
+---
+
 ## State
 What is true right now, in a few lines.
 
 ## Open
-What is in flight, and what is blocked on what.
+What is in flight, and what is blocked on what — each line says what it waits on,
+and the day it was filed.
+
+- The billing migration — blocked on the vendor's sandbox credentials · filed 2026-12-12
 
 ## Next
 One action, executable by a stranger — and one line saying what it is for.
@@ -23,6 +30,8 @@ One action, executable by a stranger — and one line saying what it is for.
 ```
 
 Fill `State` with one true sentence. Not a summary of the week — what is true now: *Payments are wired to the sandbox; production keys are not in yet.*
+
+`updated:` is the day you last wrote the page — the record doctor compares it to the newest entry in `LOG.md`, and a page older than its log is the rot it exists to find. Each Open line says what it waits on and the day it was filed. The doctor reads `LOG.md` too: if you have no log yet, make one with a single dated entry (`## YYYY-MM-DD — <title>`), and change `updated:` every time you write the page.
 
 ## 2 · The next action (three minutes)
 

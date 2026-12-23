@@ -46,6 +46,12 @@ The aim. Without it, a later session can fill the gap with a plausible step — 
 
 ## files/STATE-after.md
 
+> ---
+> updated: 2026-11-14
+> ---
+
+The day the page was last written — the date the record doctor compares to the log's newest entry. A state page older than its log is the rot the doctor exists to find.
+
 > # State
 
 The same file, after the close. The title stays; the contents are replaced.
@@ -70,11 +76,11 @@ The receipt, stated as a fact about the test rather than a feeling about the wor
 
 Unfinished edges, named on purpose.
 
-> - `--top` with no number silently means 3, and `--top 0` prints nothing. Neither is tested.
+> - `--top` with no number silently means 3, and `--top 0` prints nothing. Neither is tested — waiting on a decision about the default · filed 2026-11-14
 
-A named edge becomes a task. An unnamed one becomes a surprise.
+A named edge becomes a task — and it says what it waits on and the day it was filed, so someone can close it. An unnamed one becomes a surprise.
 
-> - `chars` counts code units, so a file holding an emoji counts it twice. Named, not fixed.
+> - `chars` counts code units, so a file holding an emoji counts it twice. Named, not fixed — waiting on a decision about the count · filed 2026-11-14
 
 A limitation the session found and did not fix, written down so nobody spends an afternoon rediscovering it.
 
@@ -82,7 +88,7 @@ A limitation the session found and did not fix, written down so nobody spends an
 
 The heading the next session starts from — written at the close, on the tree the merge then confirmed.
 
->   Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that the one-letter word disappears
+>   Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that at N=4 `the` and `and` drop out of the ranking
 
 The next action names the flag, the file, and the test that would prove it. That is what "executable by a stranger" means.
 
@@ -116,7 +122,7 @@ The second half of the same change, and the half that made it safe.
 
 A decision with its reason. The reason is what stops the same argument being had next month.
 
-> - The failure that nearly shipped is in `FAILURES.md`: the first `--top` test asserted the row count and passed while the order was wrong.
+> - The failure that nearly shipped is in `FAILURES.md`: the first `--top` test asserted the row count and passed without comparing the order.
 
 A cross-reference, so the lesson lives in the ledger and the log points at it instead of copying it.
 

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
 
 jobs:
   self-test:
@@ -15,6 +18,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # A cited site's weather is not a defect in the guide: the probes run on the schedule below.
+      # The lines still print — as a named skip, never a pass — and first-screen compares them by
+      # URL only, so the README block still matches.
+      CHECK_EXTERNAL: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +31,23 @@ jobs:
       - run: node check.mjs
       - run: node first-screen.mjs
       # THE SECOND WAY TO GET IT, EXERCISED. A `bin` that only works from a clone is a README line,
-      # not a road: this installs the package the way a stranger does and runs the command off PATH.
-      - run: npm install -g .
+      # not a road: this packs the package the way a stranger installs it, then runs the command
+      # off PATH — a tarball missing templates/ or examples/ fails --self-test here, not later.
+      - name: install the packed tarball
+        shell: bash
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          npm install -g "$RUNNER_TEMP"/cross-session-keepsake-*.tgz
       - run: record-doctor --version
       - run: record-doctor --self-test
+
+  sources:
+    # Every cited link is asked the web once a week, and on demand — never on every PR.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node check.mjs

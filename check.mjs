@@ -24,9 +24,12 @@
 //  16. the catalog: every shape row carries the specimen the page promises
 //  17. the record doctor: the demo twins read the way the tool promises — clean stays silent, rotten
 //      fires on all four readings
+//  18. the worked example: the record doctor reads the guide's own example clean
 //
 // Needs Node 18+ (global fetch) and nothing else. Checks 1–7 need no network at all;
 // check 8 asks the web, and says so plainly when the network is the thing that failed.
+// CHECK_EXTERNAL=skip turns check 8 into a named skip — one line per URL, never a pass; CI runs the
+// PRs that way and asks the web on a schedule, so a cited site's weather cannot fail a build.
 //
 // exit 0 = pass · exit 1 = a check failed · exit 2 = usage error
 //
@@ -251,7 +254,12 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
   };
 
   let unanswered = 0;
+  const skipExternal = (process.env.CHECK_EXTERNAL || '').toLowerCase() === 'skip';
   for (const url of [...externals].sort()) {
+    if (skipExternal) {
+      console.log(`  ok  external ${url} not probed (CHECK_EXTERNAL=skip) — a scheduled run asks the web`);
+      continue;
+    }
     try {
       const ctrl = AbortSignal.timeout(8000);
       let res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: ctrl });
@@ -268,10 +276,12 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
       const cause = e?.cause || {};
       const code = cause.code || e?.code || '';
       const noDns = /ENOTFOUND|EAI_AGAIN|ERR_NAME_NOT_RESOLVED/.test(code + ' ' + String(cause.message || ''));
-      if (noDns) {
-        note(false, `external ${url} does not resolve — the domain has no DNS answer`);
-      } else if (!(await networkIsUp())) {
+      if (!(await networkIsUp())) {
+        // No network at all is one finding, not twenty: DNS is the first thing that fails, and a
+        // link blamed for the machine's weather is a false report. Ask the machine before the URL.
         unanswered++;
+      } else if (noDns) {
+        note(false, `external ${url} does not resolve — the domain has no DNS answer`);
       } else {
         note(false, `external ${url} did not answer (${code || 'timed out'}) — the link could not be verified`);
       }
@@ -528,6 +538,23 @@ console.log(`check.mjs — ${notes.length + docs.length} page(s) to read`);
       rottenOk
         ? 'the record doctor: the rotten demo fails on all four readings, exactly four findings'
         : `the record doctor: the rotten demo did not fail on four readings (exit ${rottenRun.code}, shapes: ${shapes || 'none'})`,
+    );
+
+    // The guide's own worked example is a record too. If the doctor would flag the example the
+    // guide tells a newcomer to copy, the guide fails its own first screen.
+    const workedRun = doctorRun(path.join(here, 'examples', 'one-session'));
+    let workedOk = false;
+    try {
+      const w = JSON.parse(workedRun.out);
+      workedOk = workedRun.code === 0 && w.ok === true && w.findings.length === 0;
+    } catch {
+      // the note below carries the finding
+    }
+    note(
+      workedOk,
+      workedOk
+        ? 'the record doctor: the worked example reads clean'
+        : `the record doctor: the worked example did not read clean (exit ${workedRun.code})`,
     );
     let versionOk = false;
     let versionSaid = '';

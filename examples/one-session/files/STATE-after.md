@@ -1,3 +1,7 @@
+---
+updated: 2026-11-14
+---
+
 # State
 
 ## State
@@ -8,10 +12,10 @@
 
 ## Open
 
-- `--top` with no number silently means 3, and `--top 0` prints nothing. Neither is tested.
-- `chars` counts code units, so a file holding an emoji counts it twice. Named, not fixed.
+- `--top` with no number silently means 3, and `--top 0` prints nothing. Neither is tested — waiting on a decision about the default · filed 2026-11-14
+- `chars` counts code units, so a file holding an emoji counts it twice. Named, not fixed — waiting on a decision about the count · filed 2026-11-14
 
 ## Next
 
-  Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that the one-letter word disappears
+  Next: add `--min N` to `count.mjs` — drop words shorter than N before ranking — and a test, on its own one-line sample, that at N=4 `the` and `and` drop out of the ranking
   For:  so the ranking stops being topped by "the" and "and", which a reader of any text already knows

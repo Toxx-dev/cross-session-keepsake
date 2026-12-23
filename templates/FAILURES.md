@@ -10,6 +10,7 @@
 - **recognition:** how to catch it next time
 - **action:** what to do instead
 - **specimen:** a concrete example
+- **fix:** what changed so this shape cannot repeat unseen
 
 ## 2026-01-01 — example · the first row
 
@@ -18,3 +19,5 @@
   is what makes it convincing.
 - **action:** ask for the smallest object that would prove it false, before believing it.
 - **specimen:** "the fix is in" — with no diff and no test run in the same message.
+- **fix:** the claim now names the command it ran and the line it printed; a "done" without
+  one is not done.

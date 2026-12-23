@@ -5,7 +5,7 @@
 
 ## Format
 
-`## YYYY-MM-DD — <where this happened> · <one-line title>`
+`## YYYY-MM-DD — <one-line title>`
 
 Then, in the order a reader needs them:
 
@@ -14,7 +14,7 @@ Then, in the order a reader needs them:
 3. what is still open
 4. the next action
 
-## 2026-01-01 — example · the log starts
+## 2026-01-01 — the log starts
 
 What changed: the first line of the record.
 
