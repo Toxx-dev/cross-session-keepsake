@@ -43,7 +43,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const READING_NAMES = ['state', 'arcs', 'owed', 'retired'];
 
 const USAGE = `record-doctor.mjs — four readings over the pages of a record.

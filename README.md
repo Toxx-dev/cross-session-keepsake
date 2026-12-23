@@ -52,7 +52,7 @@ It prints:
 ```
 check.mjs — 13 page(s) to read
   ok  the shape: the README says "Eleven notes", and 11 note(s) are on disk
-  ok  the version: the README says 0.1.0, package.json says 0.1.0
+  ok  the version: the README says 0.1.1, package.json says 0.1.1
   ok  the links: 44 local link(s) across 25 page(s), 0 broken
   ok  01-boot.md: says "four things" and lists 4
   ok  06-the-files.md: says "Ten principles" and lists 10
@@ -94,7 +94,7 @@ check.mjs — 13 page(s) to read
   ok  the record doctor: the clean demo reads clean
   ok  the record doctor: the rotten demo fails on all four readings, exactly four findings
   ok  the record doctor: the worked example reads clean
-  ok  the record doctor: its own version is 0.1.0, the manifest's
+  ok  the record doctor: its own version is 0.1.1, the manifest's
   ok  the record doctor: --init wrote one and refused to replace it
 PASS — the guide checks out against itself.
 ```
@@ -143,7 +143,7 @@ The guide is not a library and installs nothing else — the command is the page
 
 ## The version
 
-`0.1.0` — the first release, and the number the guide holds while its set is still being built: the notes carry what is in it now, and the release is re-cut as the artifact grows rather than renumbered for each pass. Once the set is finished and the work moves on, the next change cuts the next number. The number is a claim of accountability, not trust: the interface here is the page, and the page may still move.
+`0.1.1` — a patch, and the first release cut after the launch: the fixes this guide's own review asked for. The record doctor reads a prose date written `Updated:` with a colon, refuses a flag with no value instead of reading `.`, and finds its Open and Next headings by name; the self-test runs the doctor on the worked example and stops blaming a link for a machine with no network; CI asks the web on a schedule instead of every PR. Nothing here is a new surface, so no minor. The number is a claim of accountability, not trust: the interface here is the page, and the page may still move.
 
 ## Languages
 
