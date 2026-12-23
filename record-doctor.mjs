@@ -94,7 +94,11 @@ for (let i = 0; i < argv.length; i++) {
   if (!a.startsWith('--')) die2(`record-doctor: unexpected argument "${a}" — try --help`);
   const name = a.slice(2);
   if (!known.includes(name)) die2(`record-doctor: unknown flag --${name} — try --help`);
-  if (name === 'root' || name === 'config') i++;
+  if (name === 'root' || name === 'config') {
+    const value = argv[i + 1];
+    if (!value || value.startsWith('--')) die2(`record-doctor: --${name} needs a value — try --help`);
+    i++;
+  }
 }
 
 // ── the reading, and the only way to report ──────────────────────────────────────────────────────
@@ -132,7 +136,7 @@ function dateOf(textIn) {
   const zone = fm ? fm[1] : '';
   const inZone = zone.match(/^\s*(?:updated|date|last[- ]close)\s*:\s*(\d{4}-\d{2}-\d{2})/im);
   if (inZone) return inZone[1];
-  const inProse = text.match(/\b(?:updated|as of|last close[:\s]+)\s*(\d{4}-\d{2}-\d{2})/i);
+  const inProse = text.match(/\b(?:updated[:\s]+|as of[:\s]+|last close[:\s]+)(\d{4}-\d{2}-\d{2})/i);
   return inProse ? inProse[1] : null;
 }
 
@@ -146,8 +150,8 @@ function daysAhead(days) {
 }
 
 // `## ` sections only, and never inside a fence: a record about writing a record quotes its own
-// format, and a quoted heading is an example, not the page's outline. (The chair's finding 7,
-// 2026-12-12: a fenced `## Notes` read as a fourth heading.)
+// format, and a quoted heading is an example, not the page's outline. A fenced `## Notes` once
+// read as a fourth heading (2026-12-12).
 function sections(text) {
   const out = [];
   let cur = null;
@@ -182,8 +186,15 @@ function sections(text) {
 }
 
 // A path a stranger wrote in a config, made to work on the machine reading it: a Windows separator
-// in a POSIX config is a literal character, and the record would read as missing (finding 16).
+// in a POSIX config is a literal character, and the record would read as missing.
 const resolveIn = (root, rel) => path.join(root, ...String(rel).split(/[\\/]+/).filter(Boolean));
+
+// The readings find Open and Next by name: a config may name a fourth heading, or order them
+// differently, and the section is the one spelled that way — not "second-to-last" by position.
+const headingNamed = (headings, name, fallbackIndex) => {
+  const list = Array.isArray(headings) ? headings : [];
+  return list.find((h) => String(h).toLowerCase() === name) ?? list[fallbackIndex] ?? name;
+};
 
 // ── reading 1 · state — the page is the pickup and nothing else ─────────────────────────────────
 function readingState(cfg, stateText) {
@@ -215,10 +226,10 @@ function readingState(cfg, stateText) {
 
   // An empty Open is the goal state, not rot: "nothing owed" is written by writing nothing, and the
   // owed reading says the same thing in the same run. Every other heading with nothing under it is
-  // a heading a reader has to guess at. (Found by the review on 2026-12-12: before this, the only
+  // a heading a reader has to guess at. (Found on 2026-12-12: before this, the only
   // passing Open was one carrying a gated, dated bullet — so the end state of the whole method was
   // a record that failed its own check.)
-  const openTitle = (cfg.state.headings[cfg.state.headings.length - 2] ?? 'open').toLowerCase();
+  const openTitle = headingNamed(cfg.state.headings, 'open', cfg.state.headings.length - 2).toLowerCase();
   for (const s of secs) {
     if (s.title.toLowerCase() === openTitle) continue;
     if (!s.body.trim()) {
@@ -226,7 +237,7 @@ function readingState(cfg, stateText) {
     }
   }
 
-  const nextTitle = want[want.length - 1];
+  const nextTitle = headingNamed(cfg.state.headings, 'next', want.length - 1).toLowerCase();
   const next = secs.find((s) => s.title.toLowerCase() === nextTitle);
   if (next) {
     const nextLine = next.body.match(/^\s*Next\s*:\s*(.+)$/m);
@@ -234,7 +245,7 @@ function readingState(cfg, stateText) {
       findings.push({ code: 'state', text: `${page}'s "${next.title}" carries no "Next:" line — the next action is the one thing this page exists to hand over` });
     } else if (/^<.*>$/.test(nextLine[1].trim())) {
       // The template's own placeholder is not a step: a reader who never replaced it is handed
-      // "add <the thing>" and has to do the page's one job themselves (finding 12).
+      // "add <the thing>" and has to do the page's one job themselves.
       findings.push({ code: 'state', text: `${page}'s "Next:" is still a placeholder — <one action, executable by a stranger> — and a step a reader has to fill in is the page not doing its job` });
     }
     if (!/^\s*For\s*:\s*\S/m.test(next.body)) {
@@ -244,7 +255,7 @@ function readingState(cfg, stateText) {
 
   // Measured on the normalised text, not the raw bytes: the ceiling is about how long the page
   // reads, and a Windows copy of the same page is not half a kilobyte longer than the page. Charging
-  // a record for its line endings was the review's third finding, 2026-12-12.
+  // a record for its line endings was caught on 2026-12-12.
   const bytes = Buffer.byteLength(norm(stateText), 'utf8');
   if (bytes > cfg.state.ceiling) {
     findings.push({
@@ -320,8 +331,8 @@ function readingArcs(cfg, stateText, logText) {
     });
   } else if (stateDate > daysAhead(2)) {
     // A page dated years ahead is not current, it is a typo that disarms the reading: every entry
-    // the log ever gains will be older than it, so arcs can never fire for that record again
-    // (finding 15). Two days of slack, because a close just after midnight is not a defect.
+    // the log ever gains will be older than it, so arcs can never fire for that record again.
+    // Two days of slack, because a close just after midnight is not a defect.
     findings.push({
       code: 'arcs',
       text: `${cfg.pages.state} is dated ${stateDate}, which is in the future — a page ahead of today is a typo with consequences: every entry the log gains from here reads as older than it, so this reading can never fire again`,
@@ -346,7 +357,7 @@ function readingOwed(cfg, stateText) {
   }
 
   const secs = sections(stateText);
-  const openTitle = cfg.state.headings[cfg.state.headings.length - 2] ?? 'open';
+  const openTitle = headingNamed(cfg.state.headings, 'open', cfg.state.headings.length - 2);
   const open = secs.find((s) => s.title.toLowerCase() === openTitle.toLowerCase());
   if (!open) {
     return {
@@ -359,7 +370,7 @@ function readingOwed(cfg, stateText) {
   // The item parser reads what a person writes: a bullet, an ordered marker, a deeper bullet that is
   // detail about the item above, and a fence that quotes the shape without being an item. It used to
   // be bullets-only and indent-blind, which turned a sub-bullet into an owed item with no gate and
-  // refused a numbered list whose gates and dates it could read perfectly well (finding 5).
+  // refused a numbered list whose gates and dates it could read perfectly well.
   const items = [];
   let cur = null;
   let baseIndent = null;
@@ -438,7 +449,7 @@ function readingOwed(cfg, stateText) {
 // consistent with its own declaration: either the record carries a verdict for the name, or the
 // name still reads as live — which is exactly how a retired thing piles up.
 //
-// A VERDICT IS A LOCAL FACT, NOT A WORD ON THE PAGE (2026-12-12, the chair's finding 4). A bare
+// A VERDICT IS A LOCAL FACT, NOT A WORD ON THE PAGE (2026-12-12). A bare
 // substring test read "old-runner.mjs was never retired and still runs the export" as a verdict,
 // because the page contains the word. So a verdict is now the word, within a short reach of the
 // name, with no negation between them — and the words that mean the opposite of a verdict ("still",
@@ -617,17 +628,17 @@ function report(result, root) {
 }
 
 // ── --self-test: every reading has to be able to fail, or it is decoration ─────────────────────
-// Fourteen cases, and each one exists for a defect a reviewer actually found.
+// Every case exists for a defect a reviewer actually found; each reading fires only on its own
+// planted fault.
 //   · the clean record stays silent, and the rotten one fires exactly four — one per reading, and
 //     the count is asserted, because "exactly one fault per reading" was printed by two checks and
-//     held by neither (finding 6)
-//   · each reading fires on a planted fault of its own, and only on that one
+//     held by neither
 //   · a Windows record — CRLF, a byte-order mark, a page near the ceiling — stays clean, because a
-//     check that cries wolf on a line ending is switched off in the first week (findings 3 and 15)
-//   · the guide's own templates read clean: the first run a reader makes (finding 1)
+//     check that cries wolf on a line ending is switched off in the first week
+//   · the guide's own templates read clean: the first run a reader makes
 //   · the four ways a live name used to read as a verdict — "never retired", "nothing replaced it",
-//     "no longer crashing", "still runs" — each fire (finding 4)
-//   · a record with nothing open is clean, and a list or a sub-bullet is still an item (findings 2, 5)
+//     "no longer crashing", "still runs" — each fire
+//   · a record with nothing open is clean, and a list or a sub-bullet is still an item
 function selfTest(here) {
   const demo = path.join(here, 'examples', 'record-doctor');
   const cleanRoot = path.join(demo, 'clean');
@@ -740,7 +751,7 @@ function selfTest(here) {
 
   // 9 · the first run a reader makes: the guide's own templates, copied into a project with the
   // example config, must read clean. A copy-me kit that fails its own check is the worst first
-  // impression the tool can make, and it is exactly what it did before the review of 2026-12-12:
+  // impression the tool can make, and it is exactly what it did before 2026-12-12:
   // no date on the state page, no filed dates, a gate word the guide uses and the config did not.
   {
     const dir = tmpRoot();
@@ -824,6 +835,26 @@ function selfTest(here) {
     fs.writeFileSync(statePath, text, 'utf8');
     const r = runRecord(dir, cleanCfg);
     record('a sub-bullet is detail, not an owed item', r.ok, summaryOf(r));
+  }
+
+  // 14 · a prose "Updated:" date with a colon still reads — the prose search had no colon
+  {
+    const dir = copyOfClean();
+    const statePath = path.join(dir, cleanCfg.pages.state);
+    const text = readText(statePath).replace(/^---\n[\s\S]*?\n---\n/, '');
+    fs.writeFileSync(statePath, text.replace('\n# State', '\nUpdated: 2026-12-02\n\n# State'), 'utf8');
+    const r = runRecord(dir, cleanCfg);
+    record('a prose "Updated:" date reads', r.ok, summaryOf(r));
+  }
+
+  // 15 · a config that names a fourth heading still finds Open and Next by name, not by position
+  {
+    const dir = copyOfClean();
+    const cfg = { ...cleanCfg, state: { ...cleanCfg.state, headings: ['State', 'Open', 'Next', 'Notes'] } };
+    const statePath = path.join(dir, cfg.pages.state);
+    fs.writeFileSync(statePath, `${readText(statePath).trimEnd()}\n\n## Notes\nA fourth heading, and the readings still find what they read.\n`, 'utf8');
+    const r = runRecord(dir, cfg);
+    record('a fourth heading is read by name', r.ok, summaryOf(r));
   }
 
   for (const dir of created) {
